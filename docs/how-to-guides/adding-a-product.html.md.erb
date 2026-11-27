@@ -44,7 +44,60 @@ to download <%= vars.ear_prod_name %> from the Broadcom Support portal.
 
 Create a `download-tas.yml` file for the IaaS you are using.
 
-<%= partial "download-tas-tabs" %>
+<p><b>AWS</b></p>
+
+```yaml
+    ---
+    pivnet-api-token: ((pivnet_token))
+    pivnet-file-glob: "*srt*.pivotal" # this guide installs Small Footprint TPCF
+    pivnet-product-slug: elastic-runtime
+    product-version-regex: ^10\.2\..*$
+    stemcell-iaas: aws
+```
+
+<p><b>Azure</b></p>
+
+```yaml
+    ---
+    pivnet-api-token: ((pivnet_token))
+    pivnet-file-glob: "*srt*.pivotal" # this guide installs Small Footprint TPCF
+    pivnet-product-slug: elastic-runtime
+    product-version-regex: ^10\.2\..*$
+    stemcell-iaas: azure
+```
+
+<p><b>GCP</b></p>
+
+```yaml
+    ---
+    pivnet-api-token: ((pivnet_token))
+    pivnet-file-glob: "*srt*.pivotal" # this guide installs Small Footprint TPCF
+    pivnet-product-slug: elastic-runtime
+    product-version-regex: ^10\.2\..*$
+    stemcell-iaas: google
+```
+
+<p><b>OpepnStack</b></p>
+
+```yaml
+    ---
+    pivnet-api-token: ((pivnet_token))
+    pivnet-file-glob: "*srt*.pivotal" # this guide installs Small Footprint TPCF
+    pivnet-product-slug: elastic-runtime
+    product-version-regex: ^10\.2\..*$
+    stemcell-iaas: openstack
+```
+
+<p><b>vSphere</b></p>
+
+```yaml
+    ---
+    pivnet-api-token: ((pivnet_token))
+    pivnet-file-glob: "*srt*.pivotal" # this guide installs Small Footprint TPCF
+    pivnet-product-slug: elastic-runtime
+    product-version-regex: ^10\.2\..*$
+    stemcell-iaas: vsphere
+```
 
 1. Add and commit this file to the same directory as the previous guides.
     This file should be accessible from the `configuration` resource.
@@ -832,7 +885,35 @@ load requirements, the values in `resource-config` can also be edited using
 
 The following code returns `base.yml` with the replaced (interpolated) values:
 
-<%= partial "cf-partial-config-domain-interpolated" %>
+```yaml
+# interpolated-base.yml
+network-properties:
+  network:
+    name: DEPLOYMENT
+  other_availability_zones:
+  - name: AZ01
+  singleton_availability_zone:
+    name: AZ01
+product-name: cf
+product-properties:
+  .cloud_controller.apps_domain: unique.foundation.one.domain
+  .cloud_controller.encrypt_key:
+    value:
+      secret: ((cloud_controller_encrypt_key.secret))
+  .properties.cloud_controller_default_stack:
+    value: default
+  .properties.security_acknowledgement:
+    value: X
+resource-config:
+  diego_cell:
+    instance_type:
+      id: automatic
+    instances: 5
+  uaa:
+    instance_type:
+      id: automatic
+    instances: 1
+```
 
 Anything that needs to be different per deployment can be replaced using ops files as long as the `path:` is correct.
 
