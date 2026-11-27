@@ -238,7 +238,25 @@ The `config` input for a download product task
 can be used with a `download-config.yml` file to download a stemcell.
 The configuration of the `download-config.yml` looks like this:
 
-<%= partial "examples/download-stemcell-product" %>
+<pre>
+<code>
+---
+pivnet-api-token: token
+pivnet-file-glob: "*vsphere*"       # must be quoted if starting with a *
+pivnet-product-slug: stemcells-ubuntu-jammy
+
+# Either product-version OR product-version-regex is required
+# product-version-regex: ^250\..*$  # must not be quoted
+product-version: "250.82"
+
+# Optional
+# pivnet-disable-ssl: true  # default - false
+# blobstore-bucket: bucket  # if set, product files will have their slug and
+                            # version prepended. Set if the product will
+                            # ever be stored in a blobstore
+
+</pre>
+</code>
 
 ## env
 
@@ -343,7 +361,51 @@ The configuration of the `opsman.yml` is IAAS specific.
 
 <h3>Additional settings</h3>
 
-<%= partial "./examples/opsman-config/settings" %>
+<pre>
+<code>
+# These are OPTIONAL settings that can exist in your opsman.yml
+# When upgrading an Ops Manager, these are configurations
+# that can be updated on the Settings page in the Ops Manager UI.
+# These settings can be updated with the upgrade-opsman command
+# even if the Ops Manager VM is not recreated.
+ssl-certificate:
+  certificate: |
+    -----BEGIN CERTIFICATE-----
+    certificate
+    -----END CERTIFICATE-----
+  private_key:
+    ----BEGIN RSA PRIVATE KEY-----
+    private-key
+    -----END RSA PRIVATE KEY-----
+pivotal-network-settings:
+  api_token: your-pivnet-token
+banner-settings:
+  ui_banner_contents: UI Banner Contents
+  ssh_banner_contents: SSH Banner Contents
+syslog-settings:
+  enabled: true
+  address: 1.2.3.4
+  port: 999
+  transport_protocol: tcp
+  tls_enabled: true
+  permitted_peer: "*.example.com"
+  ssl_ca_certificate: |
+    -----BEGIN CERTIFICATE-----
+    certificate
+    -----END CERTIFICATE-----
+  queue_size: 100000
+  forward_debug_logs: false
+  custom_rsyslog_configuration: if $message contains 'test' then stop
+rbac-settings: # if your RBAC is SAML, use these settings
+  rbac_saml_admin_group: example_group_name
+  rbac_saml_groups_attribute: example_attribute_name
+#rbac-settings: # if your RBAC is LDAP, replace the above
+#  ldap_rbac_admin_group_name: cn=opsmgradmins,ou=groups,dc=mycompany,dc=com
+opsman-configuration:
+  aws: # azure, gcp, openstack, vsphere
+    ...
+</code>
+</pre>
 
 Specific advice and features for the different IaaSs are documented below.
 
@@ -490,7 +552,71 @@ This `product.yml` is a very basic example for `healthwatch`.
   The Healthwatch product is no longer supported. The Healthwatch observability functions are now built into <a href="https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-hub/<%= vars.hub_prod_version %>/tnz-hub/foundations-tile-info.html">Foundation Core</a>, as part of Tanzu Hub.
   </p>
 
-<%= partial "../examples/product" %>
+<pre>
+<code>
+---
+product-properties:
+  .healthwatch-forwarder.bosh_taskcheck_username:
+    value: admin
+  .healthwatch-forwarder.boshhealth_instance_count:
+    value: 1
+  .healthwatch-forwarder.boshtasks_instance_count:
+    value: 2
+  .healthwatch-forwarder.canary_instance_count:
+    value: 2
+  .healthwatch-forwarder.cli_instance_count:
+    value: 2
+  .healthwatch-forwarder.health_check_az:
+    value: AZ01
+  .healthwatch-forwarder.ingestor_instance_count:
+    value: 4
+  .healthwatch-forwarder.opsman_instance_count:
+    value: 2
+  .healthwatch-forwarder.publish_to_eva:
+    value: true
+  .healthwatch-forwarder.worker_instance_count:
+    value: 4
+  .mysql.skip_name_resolve:
+    value: true
+  .properties.opsman:
+    value: enable
+  .properties.opsman.enable.url:
+    value: https://pcf.example.com/
+network-properties:
+  network:
+    name: DEPLOYMENT
+  other_availability_zones:
+  - name: AZ01
+  - name: AZ02
+  service_network:
+    name: SERVICES
+  singleton_availability_zone:
+    name: AZ01
+resource-config:
+  healthwatch-forwarder:
+    instances: automatic
+    persistent_disk:
+      size_mb: automatic
+    instance_type:
+      id: automatic
+  migrate-v1.1-v1.2:
+    instances: automatic
+    instance_type:
+      id: automatic
+  mysql:
+    instances: automatic
+    persistent_disk:
+      size_mb: automatic
+    instance_type:
+      id: automatic
+  redis:
+    instances: automatic
+    persistent_disk:
+      size_mb: automatic
+    instance_type:
+      id: automatic
+</pre>
+</code>
 
 The following is a list of properties that can be set in the `product.yml`
 and a link to the API documentation explaining the properties.
@@ -679,4 +805,20 @@ so that VMware staff can learn and measure results
 to help put customer experience at the forefront of their product decisions.
 The configuration of the `telemetry.yml` looks like this:
 
-<%= partial "../examples/telemetry" %>
+<pre>
+<code>
+---
+env-type: sandbox     # sandbox|development|qa|pre-production|production
+
+# Usage Service (Recommended)
+cf-api-url:           # UAA authentication to access Usage Service
+usage-service-url:
+usage-service-client-id:
+usage-service-client-secret:
+usage-service-insecure-skip-tls-verify:
+
+# CredHub (Optional)
+# with-credhub-info:  # include CredHub certificate expiry information
+
+</pre>
+</code>
