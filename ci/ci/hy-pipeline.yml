@@ -1,0 +1,3013 @@
+groups:
+- name: ci
+  jobs:
+  - additional-task-testing
+  - build-binaries-image-combined
+  - build-ci-image
+  - build-packages-image
+  - bump-version-to-major
+  - check-for-secrets-in-tasks
+  - lint-windows-automation-scripts
+  - test-python-scripts
+  - ci-aws-delete-infrastructure
+  - ci-azure-delete-infrastructure
+  - reference-gcp-delete-infrastructure
+  - run-tasks-in-ci-aws-job
+  - run-tasks-in-ci-aws-no-delete-job
+  - run-tasks-in-ci-azure-job
+  - ci-upgrade-delete-infrastructure
+  - prepare-resource-for-reference-pipeline
+  - reference-gcp-delete-infrastructure
+  - test-image-dependency-stability
+  - upgrade-opsman-epc
+  - submit-sboms-rc
+  - blackduck-scan-rc
+- name: minor-bump
+  jobs:
+  - bump-minor
+  - submit-release-sboms-v5.x
+  - blackduck-scan-v5.x
+  - generate-osl-v5.x
+  - publish-release-minor
+- name: patch-bump
+  jobs:
+  - bump-previous-versions-trigger
+  - update-v5.6
+  - submit-release-sboms-v5.6
+  - blackduck-scan-v5.6
+  - generate-osl-v5.6
+  - publish-release-v5.6
+  - empty-cve-patch-notes-file
+  - bump-version-ci-patch
+- name: om
+  jobs:
+  - bump-om-patch
+  - bump-om-minor
+  - bump-om-major
+  - download-and-test-om
+resources:
+- name: docs-platform-automation-reference-pipeline-config
+  type: git
+  source:
+    branch: develop
+    uri: https://github.com/pivotal/docs-platform-automation-reference-pipeline-config
+- name: ci-image
+  type: registry-image
+  source:
+    password: ((concourse-team/dev_image_registry.password))
+    repository: ((concourse-team/dev_image_registry.dev_url))/internalpcfplatformautomation/ci
+    tag: testing
+    username: ((concourse-team/dev_image_registry.username))
+- name: docs-platform-automation
+  type: git
+  check_every: 60m
+  source:
+    branch: develop
+    private_key: ((platform-automation/main/platform_automation_docs.private_key))
+    uri: git@github.com:pivotal/docs-platform-automation
+    ignore_paths:
+    - docs
+- name: docs-platform-automation-with-docs
+  type: git
+  source:
+    branch: develop
+    private_key: ((platform-automation/main/platform_automation_docs.private_key))
+    uri: git@github.com:pivotal/docs-platform-automation
+- name: pas-windows
+  type: pivnet
+  source:
+    api_token: ((platform-automation/main.pivnet_token))
+    product_slug: pas-windows
+    product_version: 4\.[0-9]+.\d+(?:\+LTS-T)?$
+    sort_by: semver
+- name: opsman-image
+  type: pivnet
+  check_every: 60m
+  source:
+    api_token: ((platform-automation/main.pivnet_token))
+    product_slug: ops-manager
+    product_version: 3\.[0-9]+\.[0-9]+$
+    sort_by: semver
+- name: opsman-image-11.0.4
+  type: pivnet
+  check_every: 60m
+  source:
+    api_token: ((platform-automation/main.pivnet_token))
+    product_slug: ops-manager
+    product_version: 11\.0\.4$
+- name: opsman-image-3.1.0
+  type: pivnet
+  source:
+    api_token: ((platform-automation/main.pivnet_token))
+    product_slug: ops-manager
+    product_version: 3\.1\.0$
+- name: opsman-image-3.1.x
+  type: pivnet
+  source:
+    api_token: ((platform-automation/main.pivnet_token))
+    product_slug: ops-manager
+    product_version: 3\.1\.[0-9]+$
+    sort_by: semver
+- name: packages-image
+  type: registry-image
+  check_every: 60m
+  source:
+    password: ((concourse-team/dev_image_registry.password))
+    repository: ((concourse-team/dev_image_registry.dev_url))/internalpcfplatformautomation/platform-automation
+    tag: packages
+    username: ((concourse-team/dev_image_registry.username))
+- name: packages-image-oci
+  type: registry-image
+  source:
+    password: ((concourse-team/dev_image_registry.password))
+    repository: ((concourse-team/dev_image_registry.dev_url))/internalpcfplatformautomation/platform-automation
+    tag: packages
+    username: ((concourse-team/dev_image_registry.username))
+- name: binaries-image
+  type: registry-image
+  source:
+    password: ((concourse-team/dev_image_registry.password))
+    repository: ((concourse-team/dev_image_registry.dev_url))/internalpcfplatformautomation/platform-automation
+    tag: testing
+    username: ((concourse-team/dev_image_registry.username))
+- name: vsphere-only-image
+  type: registry-image
+  source:
+    password: ((concourse-team/dev_image_registry.password))
+    repository: ((concourse-team/dev_image_registry.dev_url))/internalpcfplatformautomation/platform-automation
+    tag: vsphere-only
+    username: ((concourse-team/dev_image_registry.username))
+- name: osl
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: open_source_license_Platform_Automation_Toolkit_for_VMware_Tanzu_(.*)_GA.txt
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: odp
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: VMware-Tanzu-platform-automation-toolkit-(.*)-ODP.tar.gz
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: rc-image-s3
+  type: s3-with-arn
+  check_every: 60m
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: platform-automation-image-(.*).tgz
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: rc-image-s3-vsphere
+  type: s3-with-arn
+  check_every: 60m
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: vsphere-platform-automation-image-(.*).tar.gz
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: image-tanzunet-dev
+  type: registry-image
+  source:
+    repository: ((concourse-team/dev_image_registry.url))/platform-automation/platform-automation-image
+    username: ((concourse-team/dev_image_registry.username))
+    password: ((concourse-team/dev_image_registry.password))
+    pre_releases: true
+    tag: develop
+- name: image-tanzunet-dev-vsphere
+  type: registry-image
+  source:
+    repository: ((concourse-team/dev_image_registry.url))/platform-automation/vsphere-platform-automation-image
+    username: ((concourse-team/dev_image_registry.username))
+    password: ((concourse-team/dev_image_registry.password))
+    pre_releases: true
+    tag: develop
+- name: rc-tasks-s3
+  type: s3-with-arn
+  check_every: 60m
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: platform-automation-tasks-(.*).zip
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: rc-image-receipt-s3
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: image-receipt-(.*)
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: rc-vsphere-image-receipt-s3
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: vsphere/image-receipt-(.*)
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: rc-artifacts-s3
+  type: s3-with-arn
+  check_every: 60m
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate_temp))
+    regexp: artifacts-(.*).tar.gz
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: osl-validated-image-receipt-s3
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: image-receipt-(.*)
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+  version:
+    path: image-receipt-5.2.0-rc.131
+- name: image-receipt-s3
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: image-receipt-(.*)
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: platform-automation-tasks-s3
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.pivnet_products))
+    regexp: platform-automation-tasks-(.*).zip
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: platform-automation-image-s3
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.pivnet_products))
+    regexp: platform-automation-image-(.*).tgz
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: version
+  type: semver-with-arn
+  source:
+    driver: s3
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    assume_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+    key: version
+    initial_version: 0.0.1-rc.1
+- name: version-v5.x
+  type: semver-with-arn
+  source:
+    driver: s3
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    assume_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+    key: version-v5.x
+    initial_version: 5.4.0
+- name: released-version-v5.x
+  type: semver-with-arn
+  source:
+    driver: s3
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    assume_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+    key: released-version-v5.x
+    initial_version: 5.5.0
+- name: daily
+  type: time
+  check_every: 60m
+  source:
+    interval: 24h
+    location: America/Denver
+    start: 5:00 AM
+    stop: 6:00 AM
+- name: nightly
+  type: time
+  check_every: 60m
+  source:
+    interval: 24h
+    location: America/Denver
+    start: 8:00 PM
+    stop: 9:00 PM
+- name: deployments
+  type: git
+  source:
+    branch: main
+    private_key: ((platform-automation/main/platform_automation_deployments_ghe_deploy_key.private_key))
+    uri: ((platform-automation/main.platform_automation_deployments_ghe_uri))
+- name: paving
+  type: git
+  source:
+    uri: https://github.com/pivotal/paving
+    branch: low-privilege
+- name: govc-cli
+  type: github-release
+  check_every: 60m
+  source:
+    access_token: ((platform-automation/main/om.access_token))
+    owner: vmware
+    repository: govmomi
+- name: credhub-cli
+  type: github-release
+  check_every: 60m
+  source:
+    access_token: ((platform-automation/main/om.access_token))
+    owner: cloudfoundry-incubator
+    repository: credhub-cli
+- name: bbr-cli
+  type: github-release
+  check_every: 60m
+  source:
+    access_token: ((platform-automation/main/om.access_token))
+    owner: cloudfoundry-incubator
+    repository: bosh-backup-and-restore
+- name: bosh-cli
+  type: github-release
+  check_every: 60m
+  source:
+    access_token: ((platform-automation/main/om.access_token))
+    owner: cloudfoundry
+    repository: bosh-cli
+- name: winfs-injector
+  type: github-release
+  check_every: 60m
+  source:
+    access_token: ((platform-automation/main/om.access_token))
+    owner: pivotal-cf
+    repository: winfs-injector
+- name: stembuild-cli
+  type: github-release
+  source:
+    access_token: ((platform-automation/main/om.access_token))
+    owner: cloudfoundry
+    repository: bosh-windows-stemcell-builder
+    tag_filter: ^(2019.*)$
+- name: stembuild-cli-2022
+  type: github-release
+  source:
+    github_api_url: https://github.gwd.broadcom.net/api/v3
+    owner: TNZ
+    repository: bosh-windows-stemcell-builder
+    access_token: ((concourse-team/gormt-pat))
+    tag_filter: ^(2022.*)$
+- name: isolation-segment-replicator
+  type: github-release
+  check_every: 60m
+  source:
+    access_token: ((platform-automation/main/om.access_token))
+    owner: pivotal-cf
+    repository: replicator
+- name: os-conf-release
+  type: bosh-io-release
+  source:
+    repository: cloudfoundry/os-conf-release
+- name: docs-platform-automation-v5.6
+  type: git
+  source:
+    branch: v5.6
+    private_key: ((platform-automation/main/platform_automation_docs.private_key))
+    uri: git@github.com:pivotal/docs-platform-automation
+- name: platform-automation-v5.6
+  type: git
+  source:
+    branch: v5.6
+    private_key: ((platform-automation/main/platform_automation_docs.private_key))
+    uri: git@github.com:pivotal/docs-platform-automation
+- name: rc-artifacts-s3-v5.6
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate_artifacts))
+    regexp: artifacts-(5\.6\.[1-9]\d*).tar.gz
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+- name: version-v5.6
+  type: semver-with-arn
+  source:
+    driver: s3
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    assume_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+    initial_version: 5.6.0-rc.1
+    key: version-v5.6
+- name: released-version-v5.6
+  type: semver-with-arn
+  source:
+    driver: s3
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    assume_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+    initial_version: 5.6.0
+    key: released-version-v5.6
+- name: osl-v5.6
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: open_source_license_Platform_Automation_Toolkit_for_VMware_Tanzu_(5\.6\.[1-9]\d*)_GA.txt
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: rc-artifacts-s3-v5
+  type: s3-with-arn
+  check_every: 60m
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate_artifacts))
+    regexp: artifacts-(5\..*\.0).tar.gz
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+- name: binaries-table
+  type: s3-with-arn
+  source:
+    access_key_id: ((platform-automation/main/s3_with_role.access_key_id))
+    secret_access_key: ((platform-automation/main/s3_with_role.secret_access_key))
+    aws_role_arn: ((platform-automation/main/s3_with_role.role_arn))
+    bucket: ((platform-automation/main/s3_with_role.buckets.release_candidate))
+    regexp: bump-image-cli-versions-(.*).md
+    region_name: ((platform-automation/main/s3_with_role.region_name))
+- name: om-release
+  type: github-release
+  check_every: 60m
+  source:
+    access_token: ((platform-automation/main/om.access_token))
+    owner: pivotal-cf
+    repository: om
+- name: om-version
+  type: semver
+  source:
+    initial_version: 0.0.0
+    driver: git
+    uri: git@github.com:pivotal-cf/om.git
+    branch: main
+    file: version
+    private_key: ((platform-automation/main/om.private_key))
+- name: om
+  type: git
+  source:
+    uri: git@github.com:pivotal-cf/om.git
+    branch: main
+    ignore_paths:
+    - version
+    - README.md
+    - docs
+    private_key: ((platform-automation/main/om.private_key))
+    fetch_tags: false
+- name: builder-jammy-buildpackless-base-image
+  type: registry-image
+  check_every: 4h
+  icon: language-go
+  source:
+    repository: ((concourse-team/dev_image_registry.url))/paketobuildpacks/builder-jammy-buildpackless-base
+    tag: latest
+    username: ((concourse-team/dev_image_registry.username))
+    password: ((concourse-team/dev_image_registry.password))
+- name: tvs-cli
+  type: github-release
+  source:
+    access_token: ((platform-automation/ghe.access_token))
+    github_api_url: ((platform-automation/ghe.github_api_url))
+    owner: ((platform-automation/ghe.org))
+    repository: tpe-vulnerability
+- name: gormt
+  type: github-release
+  source:
+    repository: gormt
+    owner: TNZ
+    github_api_url: https://github.gwd.broadcom.net/api/v3
+    access_token: ((concourse-team/gormt-pat))
+resource_types:
+- name: pivnet
+  type: registry-image
+  source:
+    repository: ((concourse-team/dev_image_registry.url))/pivotalcf/pivnet-resource
+    tag: latest-final
+    username: ((concourse-team/dev_image_registry.username))
+    password: ((concourse-team/dev_image_registry.password))
+- name: buildinfo
+  type: registry-image
+  source:
+    repository: ((concourse-team/dev_image_registry.dev_url))/internalpcfplatformautomation/ci
+    tag: buildinfo
+    username: ((concourse-team/dev_image_registry.username))
+    password: ((concourse-team/dev_image_registry.password))
+- name: s3-with-arn
+  type: docker-image
+  source:
+    repository: ((concourse-team/dev_image_registry.url))/concourse/s3-resource
+    tag: 1.2.1-ubuntu
+    username: ((concourse-team/dev_image_registry.username))
+    password: ((concourse-team/dev_image_registry.password))
+- name: semver-with-arn
+  type: docker-image
+  source:
+    repository: ((concourse-team/dev_image_registry.url))/concourse/semver-resource
+    tag: 1.6.0-ubuntu
+    username: ((concourse-team/dev_image_registry.username))
+    password: ((concourse-team/dev_image_registry.password))
+jobs:
+- name: build-ci-image
+  plan:
+  - get: daily
+    trigger: true
+  - get: docs-platform-automation
+  - get: om-release
+    trigger: true
+    params:
+      globs:
+      - om-linux-amd64-*[^.tar.gz]
+  - get: builder-jammy-buildpackless-base-image
+    trigger: true
+    attempts: 3
+    params:
+      format: oci
+  - task: build-ci-image
+    privileged: true
+    file: docs-platform-automation/ci/tasks/build-oci-image.yml
+    input_mapping:
+      base-image: builder-jammy-buildpackless-base-image
+    params:
+      DOCKERFILE: docs-platform-automation/ci/dockerfiles/Dockerfile.ci
+      IMAGE_ARG_base_image: base-image/image.tar
+      BUILD_ARG_PIP_INDEX_URL_BASE: ((concourse-team/pip_index_url_base))
+      BUILDKIT_SECRETTEXT_artifactory_user: ((concourse-team/dev_image_registry.username))
+      BUILDKIT_SECRETTEXT_artifactory_pass: ((concourse-team/dev_image_registry.password))
+  - put: ci-image
+    params:
+      image: image/image.tar
+    get_params:
+      skip_download: true
+- name: build-packages-image
+  plan:
+  - get: daily
+    trigger: true
+  - get: docs-platform-automation
+  - get: om-release
+    params:
+      globs:
+      - om-linux-amd64-*[^.tar.gz]
+  - get: builder-jammy-buildpackless-base-image
+    trigger: true
+    attempts: 3
+    params:
+      format: oci
+  - task: build-packages-image
+    privileged: true
+    file: docs-platform-automation/ci/tasks/build-oci-image.yml
+    input_mapping:
+      base-image: builder-jammy-buildpackless-base-image
+    params:
+      DOCKERFILE: docs-platform-automation/ci/dockerfiles/Dockerfile.packages
+      IMAGE_ARG_base_image: base-image/image.tar
+      BUILD_ARG_PIP_INDEX_URL_BASE: ((concourse-team/pip_index_url_base))
+      BUILDKIT_SECRETTEXT_artifactory_user: ((concourse-team/dev_image_registry.username))
+      BUILDKIT_SECRETTEXT_artifactory_pass: ((concourse-team/dev_image_registry.password))
+  - put: packages-image
+    get_params:
+      format: oci
+    params:
+      image: image/image.tar
+- name: lint-windows-automation-scripts
+  plan:
+  - get: docs-platform-automation
+    trigger: true
+  - task: lint-shell-scripts
+    file: docs-platform-automation/ci/tasks/lint-windows-automation-scripts.yml
+- name: test-python-scripts
+  plan:
+  - get: docs-platform-automation
+    trigger: true
+  - task: run-unit-tests
+    file: docs-platform-automation/ci/tasks/test-python-scripts.yml
+- name: download-and-test-om
+  plan:
+  - get: daily
+    trigger: true
+  - get: om
+  - get: docs-platform-automation
+  - task: download-product
+    params:
+      OM_pivnet_token: ((platform-automation/main.pivnet_token))
+    file: docs-platform-automation/ci/tasks/download-product.yml
+  - task: test
+    attempts: 3
+    file: docs-platform-automation/ci/tasks/test-and-build-om.yml
+- name: build-binaries-image-combined
+  serial_groups:
+  - image
+  - task
+  - version-bump
+  plan:
+  - in_parallel:
+    - get: osl
+    - get: govc-cli
+      trigger: true
+      params:
+        globs:
+        - govc_Linux_x86_64*
+    - get: bosh-cli
+      trigger: true
+      params:
+        globs:
+        - '*linux-amd*'
+    - get: credhub-cli
+      trigger: true
+      params:
+        globs:
+        - '*linux*'
+    - get: bbr-cli
+      trigger: true
+      params:
+        globs:
+        - bbr-[^s3]*-linux-amd64
+    - get: winfs-injector
+      trigger: true
+      params:
+        globs:
+        - '*linux'
+    - get: isolation-segment-replicator
+      trigger: true
+      params:
+        globs:
+        - '*linux'
+    - get: stembuild-cli
+      params:
+        globs:
+        - stembuild-linux*
+    - get: stembuild-cli-2022
+      params:
+        globs:
+        - stembuild-linux*
+    - get: om-release
+      trigger: true
+      params:
+        globs:
+        - om-linux-amd64-*[^.tar.gz]
+    - get: docs-platform-automation
+      passed:
+      - lint-windows-automation-scripts
+      trigger: false
+    - get: packages-image
+      trigger: true
+      passed:
+      - build-packages-image
+    - get: packages-image-oci
+      params:
+        format: oci
+    - get: version
+      params:
+        pre: rc
+  - task: rename-om-binary
+    file: docs-platform-automation/ci/tasks/rename-om-binary.yml
+  - task: build-binaries-image
+    privileged: true
+    config:
+      platform: linux
+      image_resource:
+        type: registry-image
+        source:
+          repository: ((concourse-team/dev_image_registry.url))/concourse/oci-build-task
+          tag: 0.14.13
+          username: ((concourse-team/dev_image_registry.username))
+          password: ((concourse-team/dev_image_registry.password))
+      params:
+        DOCKERFILE: docs-platform-automation/ci/dockerfiles/Dockerfile.binaries
+        IMAGE_ARG_base_image: packages-image-oci/image.tar
+      inputs:
+      - name: bbr-cli
+      - name: bosh-cli
+      - name: isolation-segment-replicator
+      - name: om-cli
+      - name: winfs-injector
+      - name: govc-cli
+      - name: credhub-cli
+      - name: stembuild-cli
+      - name: stembuild-cli-2022
+      - name: docs-platform-automation
+      - name: packages-image-oci
+      outputs:
+      - name: image
+      run:
+        path: build
+    output_mapping:
+      image: binaries-image-oci
+  - put: binaries-image
+    params:
+      image: binaries-image-oci/image.tar
+  - task: build-vsphere-image
+    privileged: true
+    config:
+      platform: linux
+      image_resource:
+        type: registry-image
+        source:
+          repository: ((concourse-team/dev_image_registry.url))/concourse/oci-build-task
+          tag: 0.14.13
+          username: ((concourse-team/dev_image_registry.username))
+          password: ((concourse-team/dev_image_registry.password))
+      params:
+        DOCKERFILE: docs-platform-automation/ci/dockerfiles/Dockerfile.vsphere-only
+        IMAGE_ARG_base_image: binaries-image-oci/image.tar
+        BUILD_ARG_PIP_INDEX_URL_BASE: ((concourse-team/pip_index_url_base))
+        BUILDKIT_SECRETTEXT_artifactory_user: ((concourse-team/dev_image_registry.username))
+        BUILDKIT_SECRETTEXT_artifactory_pass: ((concourse-team/dev_image_registry.password))
+      inputs:
+      - name: docs-platform-automation
+      - name: binaries-image-oci
+      outputs:
+      - name: image
+      run:
+        path: build
+  - put: vsphere-only-image
+    params:
+      image: image/image.tar
+  - in_parallel:
+    - task: define-cli-versions
+      image: binaries-image
+      file: docs-platform-automation/ci/tasks/pivnet-release/define-cli-versions.yml
+    - task: generate-dpkg-list-for-osl
+      file: docs-platform-automation/ci/tasks/generate-dpkg-list-for-OSL.yml
+      image: binaries-image
+    - task: generate-dpkg-list-for-osl
+      file: docs-platform-automation/ci/tasks/generate-dpkg-list-for-OSL.yml
+      output_mapping:
+        rc-image-receipt-s3: rc-vsphere-image-receipt-s3
+      image: vsphere-only-image
+    - task: create-release-file
+      file: docs-platform-automation/ci/tasks/package-for-release/platform-automation.yml
+      input_mapping:
+        platform-automation-image: binaries-image
+        vsphere-platform-automation-image: vsphere-only-image
+  - in_parallel:
+    - task: test-docker-import
+      privileged: true
+      file: docs-platform-automation/ci/tasks/test-docker-import/task.yml
+    - task: test-vsphere-docker-import
+      privileged: true
+      file: docs-platform-automation/ci/tasks/test-docker-import/task.yml
+      params:
+        PRODUCT_PATH: vsphere-platform-automation-image-*.tar.gz
+    - task: package-for-registry-image
+      privileged: true
+      file: docs-platform-automation/ci/tasks/package-for-registry-image/task.yml
+  - in_parallel:
+      limit: 2
+      steps:
+      - put: rc-image-receipt-s3
+        params:
+          file: rc-image-receipt-s3/image-receipt-*
+          acl: public-read
+      - put: rc-vsphere-image-receipt-s3
+        params:
+          file: rc-vsphere-image-receipt-s3/image-receipt-*
+          acl: public-read
+      - put: rc-image-s3
+        params:
+          file: packaged-product/platform-automation-image-*.tgz
+        get_params:
+          skip_download: "true"
+      - put: rc-image-s3-vsphere
+        params:
+          file: packaged-product/vsphere-platform-automation-image-*.tar.gz
+        get_params:
+          skip_download: "true"
+      - put: image-tanzunet-dev
+        params:
+          image: platform-automation-image-oci/image.tar
+          additional_tags: version/version
+        get_params:
+          skip_download: true
+      - put: image-tanzunet-dev-vsphere
+        params:
+          image: vsphere-platform-automation-image-oci/image.tar
+          additional_tags: version/version
+        get_params:
+          skip_download: true
+      - put: rc-tasks-s3
+        params:
+          file: packaged-product/platform-automation-tasks-*.zip
+        get_params:
+          skip_download: "true"
+  - put: binaries-table
+    params:
+      file: cli-versions-table/bump-image-cli-versions*
+      acl: public-read
+  - put: version
+    params:
+      file: version/version
+  - put: rc-artifacts-s3
+    params:
+      file: packaged-product/artifacts-*.tar.gz
+- name: test-image-dependency-stability
+  plan:
+  - in_parallel:
+    - get: docs-platform-automation
+    - get: binaries-image
+      resource: rc-image-s3
+      passed:
+      - build-binaries-image-combined
+      trigger: true
+      params:
+        unpack: true
+    - get: osl-validated-image-receipt-s3
+  - task: generate-stub-version
+    config:
+      image_resource:
+        type: registry-image
+        source:
+          repository: ((concourse-team/dev_image_registry.dev_url))/internalpcfplatformautomation/ci
+          tag: testing
+          username: ((concourse-team/dev_image_registry.username))
+          password: ((concourse-team/dev_image_registry.password))
+      platform: linux
+      outputs:
+      - name: version
+      run:
+        path: bash
+        args:
+        - -c
+        - |
+          set -eux
+          echo "test" > version/version
+  - task: generate-dpkg-list-for-osl
+    file: docs-platform-automation/ci/tasks/generate-dpkg-list-for-OSL.yml
+    image: binaries-image
+  - task: check-osl-reuse-validity
+    file: docs-platform-automation/ci/tasks/check-osl-reuse-validity.yml
+- name: bump-version-to-major
+  serial_groups:
+  - version-bump
+  plan:
+  - put: version
+    params:
+      bump: major
+- name: bump-minor
+  serial_groups:
+  - minor-release
+  - version-bump
+  plan:
+  - in_parallel:
+    - get: osl
+    - get: odp
+    - get: docs-platform-automation
+    - get: rc-image-s3
+      passed:
+      - additional-task-testing
+      params:
+        unpack: true
+    - get: rc-image-s3-vsphere
+      passed:
+      - additional-task-testing
+      params:
+        unpack: true
+    - get: platform-automation-tasks
+      passed:
+      - additional-task-testing
+      resource: rc-tasks-s3
+    - get: version-ci
+      resource: version
+    - get: version
+      resource: version-v5.x
+  - task: create-release-file
+    file: docs-platform-automation/ci/tasks/package-for-release/platform-automation.yml
+    input_mapping:
+      platform-automation-image: rc-image-s3
+      vsphere-platform-automation-image: rc-image-s3-vsphere
+  - task: test-docker-import
+    privileged: true
+    file: docs-platform-automation/ci/tasks/test-docker-import/task.yml
+  - task: generate-dpkg-list-for-osl
+    file: docs-platform-automation/ci/tasks/generate-dpkg-list-for-OSL.yml
+    image: rc-image-s3
+  - put: docs-platform-automation
+    params:
+      repository: docs-platform-automation
+      tag: version/version
+      tag_prefix: v
+  - put: version-ci
+    resource: version
+    params:
+      bump: minor
+  - put: image-receipt-s3
+    params:
+      file: rc-image-receipt-s3/image-receipt-*
+      acl: public-read
+  - params:
+      file: packaged-product/artifacts-*.tar.gz
+    put: rc-artifacts-s3-v5
+- name: prepare-resource-for-reference-pipeline
+  serial_groups:
+  - image
+  - task
+  plan:
+  - in_parallel:
+    - get: rc-image-s3
+      passed:
+      - build-binaries-image-combined
+      trigger: true
+    - get: rc-tasks-s3
+      passed:
+      - build-binaries-image-combined
+      trigger: true
+  - in_parallel:
+    - put: platform-automation-image-s3
+      params:
+        file: rc-image-s3/platform-automation-image-*.tgz
+      get_params:
+        skip_download: "true"
+    - put: platform-automation-tasks-s3
+      params:
+        file: rc-tasks-s3/platform-automation-tasks-*.zip
+      get_params:
+        skip_download: "true"
+- name: upgrade-opsman-epc
+  serial: true
+  serial_groups:
+  - ci-upgrade
+  plan:
+  - in_parallel:
+    - get: version
+      tags:
+      - platform-automation
+      passed:
+      - build-binaries-image-combined
+    - get: platform-automation-tasks
+      tags:
+      - platform-automation
+      resource: rc-tasks-s3
+      params:
+        unpack: true
+      passed:
+      - build-binaries-image-combined
+    - get: binaries-table
+      tags:
+      - platform-automation
+      passed:
+      - build-binaries-image-combined
+    - get: paving
+      tags:
+      - platform-automation
+    - get: docs-platform-automation
+      tags:
+      - platform-automation
+    - get: deployments
+      tags:
+      - platform-automation
+    - get: platform-automation-image
+      tags:
+      - platform-automation
+      resource: rc-image-s3
+      trigger: true
+      params:
+        unpack: true
+      passed:
+      - build-binaries-image-combined
+    - get: rc-image-s3-vsphere
+      tags:
+      - platform-automation
+      passed:
+      - build-binaries-image-combined
+    - get: opsman-image-3.1.0
+      tags:
+      - platform-automation
+      params:
+        globs:
+        - '*.ova'
+    - get: opsman-image-3.1.x
+      tags:
+      - platform-automation
+      params:
+        globs:
+        - '*.ova'
+  - task: prepare-tasks-with-secrets
+    tags:
+    - platform-automation
+    image: platform-automation-image
+    file: platform-automation-tasks/tasks/prepare-tasks-with-secrets.yml
+    input_mapping:
+      config: deployments
+      tasks: platform-automation-tasks
+    output_mapping:
+      tasks: platform-automation-tasks
+    params:
+      CONFIG_PATHS: config/ci-upgrade-epc/director.yml config/ci-upgrade-epc/auth.yml
+  - in_parallel:
+    - task: create-vm
+      tags:
+      - platform-automation
+      file: docs-platform-automation/tasks/create-vm.yml
+      input_mapping:
+        image: opsman-image-3.1.0
+        state: deployments
+        config: deployments
+        vars: deployments
+      params:
+        STATE_FILE: ci-upgrade-epc/state.yml
+        OPSMAN_CONFIG_FILE: ci-upgrade-epc/ops-manager.yml
+      image: platform-automation-image
+      ensure:
+        do:
+        - task: state-file
+          tags:
+          - platform-automation
+          file: platform-automation-tasks/tasks/make-git-commit.yml
+          params:
+            GIT_AUTHOR_NAME: platform-automation-bot
+            GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+            COMMIT_MESSAGE: '[skip-commit-ruleset] create-vm update state file for ci-upgrade'
+            FILE_SOURCE_PATH: state.yml
+            FILE_DESTINATION_PATH: ci-upgrade-epc/state.yml
+          input_mapping:
+            repository: deployments
+            file-source: generated-state
+          image: platform-automation-image
+        - put: deployments
+          tags:
+          - platform-automation
+          params:
+            rebase: true
+            repository: repository-commit
+  - task: wait-for-opsman
+    tags:
+    - platform-automation
+    image: platform-automation-image
+    config:
+      platform: linux
+      run:
+        path: sleep
+        args:
+        - "300"
+  - task: configure-authentication
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/configure-authentication.yml
+    image: platform-automation-image
+    attempts: 20
+    input_mapping:
+      env: deployments
+      config: deployments
+    params:
+      ENV_FILE: ci-upgrade-epc/env.yml
+      AUTH_CONFIG_FILE: ci-upgrade-epc/auth.yml
+  - task: configure-director
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/configure-director.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+      config: deployments
+    params:
+      ENV_FILE: ci-upgrade-epc/env.yml
+      DIRECTOR_CONFIG_FILE: ci-upgrade-epc/director.yml
+  - task: apply-director-changes
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/apply-director-changes.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-upgrade-epc/env.yml
+  - task: staged-director-config
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/staged-director-config.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-upgrade-epc/env.yml
+  - task: export-installation
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/export-installation.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-upgrade-epc/env.yml
+  - task: upgrade-opsman-patch
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/upgrade-opsman.yml
+    input_mapping:
+      image: opsman-image-3.1.x
+      config: deployments
+      vars: deployments
+      env: deployments
+      state: deployments
+    params:
+      STATE_FILE: ci-upgrade-epc/state.yml
+      OPSMAN_CONFIG_FILE: ci-upgrade-epc/ops-manager.yml
+      ENV_FILE: ci-upgrade-epc/env.yml
+    image: platform-automation-image
+  - task: apply-director-changes
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/apply-director-changes.yml
+    image: platform-automation-image
+    attempts: 5
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-upgrade-epc/env.yml
+  - task: export-installation
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/export-installation.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-upgrade-epc/env.yml
+  - task: delete-installation
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/delete-installation.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-upgrade-epc/env.yml
+  - task: delete-epc-opsman-vm
+    tags:
+    - platform-automation
+    file: platform-automation-tasks/tasks/delete-vm.yml
+    image: platform-automation-image
+    input_mapping:
+      state: generated-state
+      config: deployments
+      vars: deployments
+    params:
+      OPSMAN_CONFIG_FILE: ci-upgrade-epc/ops-manager.yml
+    ensure:
+      do:
+      - task: state-file
+        file: platform-automation-tasks/tasks/make-git-commit.yml
+        params:
+          GIT_AUTHOR_NAME: platform-automation-bot
+          GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+          COMMIT_MESSAGE: '[skip-commit-ruleset] delete-vm update state file for ci-upgrade'
+          FILE_SOURCE_PATH: state.yml
+          FILE_DESTINATION_PATH: ci-upgrade/state.yml
+        input_mapping:
+          repository: deployments
+          file-source: generated-state
+        image: platform-automation-image
+      - put: deployments
+        params:
+          rebase: true
+          repository: repository-commit
+- name: run-tasks-in-ci-aws-job
+  serial: true
+  serial_groups:
+  - ci-aws
+  plan:
+  - in_parallel:
+    - get: version
+      passed:
+      - build-binaries-image-combined
+      tags: []
+    - get: platform-automation-tasks
+      resource: rc-tasks-s3
+      passed:
+      - build-binaries-image-combined
+      params:
+        unpack: true
+      tags: []
+    - get: binaries-table
+      passed:
+      - build-binaries-image-combined
+      tags: []
+    - get: docs-platform-automation
+      tags: []
+    - get: paving
+      tags: []
+    - get: deployments
+      tags: []
+    - get: platform-automation-image
+      passed:
+      - build-binaries-image-combined
+      resource: rc-image-s3
+      tags: []
+      params:
+        unpack: true
+    - get: rc-image-s3-vsphere
+      passed:
+      - build-binaries-image-combined
+      trigger: true
+      params:
+        unpack: true
+      tags: []
+    - get: opsman-image
+      trigger: true
+      params:
+        globs:
+        - '*aws*.yml'
+      tags: []
+  - task: run-terraform
+    attempts: 2
+    tags: []
+    file: docs-platform-automation/ci/tasks/create-infrastructure/task.yml
+    params:
+      IAAS: aws
+      DEPLOYMENT_NAME: ci-aws
+      OM_PASSWORD: ((platform-automation/main/opsman-login.password))
+      OM_USERNAME: ((platform-automation/main/opsman-login.username))
+      PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+    ensure:
+      put: deployments
+      tags: []
+      params:
+        rebase: true
+        repository: deployments
+  - task: prepare-tasks-with-secrets
+    tags: []
+    image: platform-automation-image
+    file: platform-automation-tasks/tasks/prepare-tasks-with-secrets.yml
+    input_mapping:
+      config: paving
+      tasks: platform-automation-tasks
+      vars: deployments
+    output_mapping:
+      tasks: platform-automation-tasks
+    params:
+      CONFIG_PATHS: config/ci/configuration/aws/director.yml config/ci/configuration/auth.yml
+      VARS_PATHS: vars/ci-aws/terraform-vars.yml
+  - task: create-vm
+    tags: []
+    file: platform-automation-tasks/tasks/create-vm.yml
+    attempts: 3
+    input_mapping:
+      image: opsman-image
+      state: deployments
+      config: paving
+      vars: deployments
+    params:
+      STATE_FILE: ci-aws/state.yml
+      OPSMAN_CONFIG_FILE: ci/configuration/aws/ops-manager.yml
+      VARS_FILES: vars/ci-aws/terraform-vars.yml
+      GOTRACEBACK: all
+    image: platform-automation-image
+    ensure:
+      do:
+      - task: state-file
+        tags: []
+        file: platform-automation-tasks/tasks/make-git-commit.yml
+        params:
+          GIT_AUTHOR_NAME: platform-automation-bot
+          GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+          COMMIT_MESSAGE: '[skip-commit-ruleset] create-vm update state file for ci-aws'
+          FILE_SOURCE_PATH: state.yml
+          FILE_DESTINATION_PATH: ci-aws/state.yml
+        input_mapping:
+          repository: deployments
+          file-source: generated-state
+        image: platform-automation-image
+      - put: deployments
+        tags: []
+        params:
+          rebase: true
+          repository: repository-commit
+  - task: configure-authentication
+    tags: []
+    file: platform-automation-tasks/tasks/configure-authentication.yml
+    image: platform-automation-image
+    attempts: 20
+    input_mapping:
+      env: deployments
+      config: paving
+    params:
+      ENV_FILE: ci-aws/env.yml
+      AUTH_CONFIG_FILE: ci/configuration/auth.yml
+      VARS_FILES: env/ci-aws/terraform-vars.yml
+  - task: staged-director-config
+    tags: []
+    file: platform-automation-tasks/tasks/staged-director-config.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-aws/env.yml
+  - task: configure-director
+    tags: []
+    file: platform-automation-tasks/tasks/configure-director.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+      config: paving
+    params:
+      ENV_FILE: ci-aws/env.yml
+      VARS_FILES: env/ci-aws/terraform-vars.yml
+      DIRECTOR_CONFIG_FILE: ci/configuration/aws/director.yml
+  - task: apply-director-changes
+    tags: []
+    file: platform-automation-tasks/tasks/apply-director-changes.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-aws/env.yml
+  - task: staged-director-config
+    tags: []
+    file: platform-automation-tasks/tasks/staged-director-config.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-aws/env.yml
+  - task: delete-installation
+    tags: []
+    file: platform-automation-tasks/tasks/delete-installation.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-aws/env.yml
+  - task: delete-ci-aws-opsman-vm
+    tags: []
+    file: platform-automation-tasks/tasks/delete-vm.yml
+    input_mapping:
+      state: generated-state
+      config: paving
+      vars: deployments
+    params:
+      OPSMAN_CONFIG_FILE: ci/configuration/aws/ops-manager.yml
+      VARS_FILES: vars/ci-aws/terraform-vars.yml
+    image: platform-automation-image
+    ensure:
+      do:
+      - task: state-file
+        tags: []
+        file: platform-automation-tasks/tasks/make-git-commit.yml
+        params:
+          GIT_AUTHOR_NAME: platform-automation-bot
+          GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+          COMMIT_MESSAGE: '[skip-commit-ruleset] delete-vm update state file for ci-aws'
+          FILE_SOURCE_PATH: state.yml
+          FILE_DESTINATION_PATH: ci-aws/state.yml
+        input_mapping:
+          repository: deployments
+          file-source: generated-state
+        image: platform-automation-image
+      - put: deployments
+        tags: []
+        params:
+          rebase: true
+          repository: repository-commit
+- name: run-tasks-in-ci-aws-no-delete-job
+  serial: true
+  serial_groups:
+  - ci-aws
+  plan:
+  - in_parallel:
+    - get: version
+      passed:
+      - build-binaries-image-combined
+      tags: []
+    - get: platform-automation-tasks
+      resource: rc-tasks-s3
+      passed:
+      - build-binaries-image-combined
+      params:
+        unpack: true
+      tags: []
+    - get: binaries-table
+      passed:
+      - build-binaries-image-combined
+      tags: []
+    - get: docs-platform-automation
+      tags: []
+    - get: paving
+      tags: []
+    - get: deployments
+      tags: []
+    - get: platform-automation-image
+      passed:
+      - build-binaries-image-combined
+      resource: rc-image-s3
+      tags: []
+      params:
+        unpack: true
+    - get: rc-image-s3-vsphere
+      passed:
+      - build-binaries-image-combined
+      trigger: true
+      params:
+        unpack: true
+      tags: []
+    - get: opsman-image-11.0.4
+      resource: opsman-image-11.0.4
+      trigger: true
+      params:
+        globs:
+        - '*aws*.yml'
+      tags: []
+  - task: run-terraform
+    attempts: 2
+    tags: []
+    file: docs-platform-automation/ci/tasks/create-infrastructure/task.yml
+    params:
+      IAAS: aws
+      DEPLOYMENT_NAME: ci-aws
+      OM_PASSWORD: ((platform-automation/main/opsman-login.password))
+      OM_USERNAME: ((platform-automation/main/opsman-login.username))
+      PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+    ensure:
+      put: deployments
+      tags: []
+      params:
+        rebase: true
+        repository: deployments
+  - task: prepare-tasks-with-secrets
+    tags: []
+    image: platform-automation-image
+    file: platform-automation-tasks/tasks/prepare-tasks-with-secrets.yml
+    input_mapping:
+      config: paving
+      tasks: platform-automation-tasks
+      vars: deployments
+    output_mapping:
+      tasks: platform-automation-tasks
+    params:
+      CONFIG_PATHS: config/ci/configuration/aws/director.yml config/ci/configuration/auth.yml
+      VARS_PATHS: vars/ci-aws/terraform-vars.yml
+  - task: create-vm
+    tags: []
+    file: platform-automation-tasks/tasks/create-vm.yml
+    attempts: 3
+    input_mapping:
+      image: opsman-image-11.0.4
+      state: deployments
+      config: paving
+      vars: deployments
+    params:
+      STATE_FILE: ci-aws/state.yml
+      OPSMAN_CONFIG_FILE: ci/configuration/aws/ops-manager.yml
+      VARS_FILES: vars/ci-aws/terraform-vars.yml
+      GOTRACEBACK: all
+    image: platform-automation-image
+    ensure:
+      do:
+      - task: state-file
+        tags: []
+        file: platform-automation-tasks/tasks/make-git-commit.yml
+        params:
+          GIT_AUTHOR_NAME: platform-automation-bot
+          GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+          COMMIT_MESSAGE: '[skip-commit-ruleset] create-vm update state file for ci-aws'
+          FILE_SOURCE_PATH: state.yml
+          FILE_DESTINATION_PATH: ci-aws/state.yml
+        input_mapping:
+          repository: deployments
+          file-source: generated-state
+        image: platform-automation-image
+      - put: deployments
+        tags: []
+        params:
+          rebase: true
+          repository: repository-commit
+  - task: configure-authentication
+    tags: []
+    file: platform-automation-tasks/tasks/configure-authentication.yml
+    image: platform-automation-image
+    attempts: 20
+    input_mapping:
+      env: deployments
+      config: paving
+    params:
+      ENV_FILE: ci-aws/env.yml
+      AUTH_CONFIG_FILE: ci/configuration/auth.yml
+      VARS_FILES: env/ci-aws/terraform-vars.yml
+  - task: staged-director-config
+    tags: []
+    file: platform-automation-tasks/tasks/staged-director-config.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-aws/env.yml
+  - task: configure-director
+    tags: []
+    file: platform-automation-tasks/tasks/configure-director.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+      config: paving
+    params:
+      ENV_FILE: ci-aws/env.yml
+      VARS_FILES: env/ci-aws/terraform-vars.yml
+      DIRECTOR_CONFIG_FILE: ci/configuration/aws/director.yml
+  - task: apply-director-changes
+    tags: []
+    file: platform-automation-tasks/tasks/apply-director-changes.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-aws/env.yml
+  - task: staged-director-config
+    tags: []
+    file: platform-automation-tasks/tasks/staged-director-config.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-aws/env.yml
+- name: run-tasks-in-ci-azure-job
+  serial: true
+  serial_groups:
+  - ci-azure
+  plan:
+  - in_parallel:
+    - get: version
+      passed:
+      - build-binaries-image-combined
+      tags: []
+    - get: platform-automation-tasks
+      resource: rc-tasks-s3
+      passed:
+      - build-binaries-image-combined
+      params:
+        unpack: true
+      tags: []
+    - get: binaries-table
+      passed:
+      - build-binaries-image-combined
+      tags: []
+    - get: docs-platform-automation
+      tags: []
+    - get: paving
+      tags: []
+    - get: deployments
+      tags: []
+    - get: platform-automation-image
+      passed:
+      - build-binaries-image-combined
+      resource: rc-image-s3
+      tags: []
+      params:
+        unpack: true
+    - get: rc-image-s3-vsphere
+      passed:
+      - build-binaries-image-combined
+      trigger: true
+      params:
+        unpack: true
+      tags: []
+    - get: opsman-image
+      trigger: true
+      params:
+        globs:
+        - '*azure*.yml'
+      tags: []
+  - task: run-terraform
+    attempts: 2
+    tags: []
+    file: docs-platform-automation/ci/tasks/create-infrastructure/task.yml
+    params:
+      IAAS: azure
+      DEPLOYMENT_NAME: ci-azure
+      OM_PASSWORD: ((platform-automation/main/opsman-login.password))
+      OM_USERNAME: ((platform-automation/main/opsman-login.username))
+      PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_VAR_client_secret: ""
+    ensure:
+      put: deployments
+      tags: []
+      params:
+        rebase: true
+        repository: deployments
+  - task: prepare-tasks-with-secrets
+    tags: []
+    image: platform-automation-image
+    file: platform-automation-tasks/tasks/prepare-tasks-with-secrets.yml
+    input_mapping:
+      config: paving
+      tasks: platform-automation-tasks
+      vars: deployments
+    output_mapping:
+      tasks: platform-automation-tasks
+    params:
+      CONFIG_PATHS: config/ci/configuration/azure/director.yml config/ci/configuration/auth.yml
+      VARS_PATHS: vars/ci-azure/terraform-vars.yml
+  - task: create-vm
+    tags: []
+    file: platform-automation-tasks/tasks/create-vm.yml
+    attempts: 3
+    input_mapping:
+      image: opsman-image
+      state: deployments
+      config: paving
+      vars: deployments
+    params:
+      STATE_FILE: ci-azure/state.yml
+      OPSMAN_CONFIG_FILE: ci/configuration/azure/ops-manager.yml
+      VARS_FILES: vars/ci-azure/terraform-vars.yml
+      GOTRACEBACK: all
+    image: platform-automation-image
+    ensure:
+      do:
+      - task: state-file
+        tags: []
+        file: platform-automation-tasks/tasks/make-git-commit.yml
+        params:
+          GIT_AUTHOR_NAME: platform-automation-bot
+          GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+          COMMIT_MESSAGE: '[skip-commit-ruleset] create-vm update state file for ci-azure'
+          FILE_SOURCE_PATH: state.yml
+          FILE_DESTINATION_PATH: ci-azure/state.yml
+        input_mapping:
+          repository: deployments
+          file-source: generated-state
+        image: platform-automation-image
+      - put: deployments
+        tags: []
+        params:
+          rebase: true
+          repository: repository-commit
+  - task: configure-authentication
+    tags: []
+    file: platform-automation-tasks/tasks/configure-authentication.yml
+    image: platform-automation-image
+    attempts: 20
+    input_mapping:
+      env: deployments
+      config: paving
+    params:
+      ENV_FILE: ci-azure/env.yml
+      AUTH_CONFIG_FILE: ci/configuration/auth.yml
+      VARS_FILES: env/ci-azure/terraform-vars.yml
+  - task: staged-director-config
+    tags: []
+    file: platform-automation-tasks/tasks/staged-director-config.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-azure/env.yml
+  - task: configure-director
+    tags: []
+    file: platform-automation-tasks/tasks/configure-director.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+      config: paving
+    params:
+      ENV_FILE: ci-azure/env.yml
+      VARS_FILES: env/ci-azure/terraform-vars.yml
+      DIRECTOR_CONFIG_FILE: ci/configuration/azure/director.yml
+  - task: apply-director-changes
+    tags: []
+    file: platform-automation-tasks/tasks/apply-director-changes.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-azure/env.yml
+  - task: staged-director-config
+    tags: []
+    file: platform-automation-tasks/tasks/staged-director-config.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-azure/env.yml
+  - task: delete-installation
+    tags: []
+    file: platform-automation-tasks/tasks/delete-installation.yml
+    image: platform-automation-image
+    input_mapping:
+      env: deployments
+    params:
+      ENV_FILE: ci-azure/env.yml
+  - task: delete-ci-azure-opsman-vm
+    tags: []
+    file: platform-automation-tasks/tasks/delete-vm.yml
+    input_mapping:
+      state: generated-state
+      config: paving
+      vars: deployments
+    params:
+      OPSMAN_CONFIG_FILE: ci/configuration/azure/ops-manager.yml
+      VARS_FILES: vars/ci-azure/terraform-vars.yml
+    image: platform-automation-image
+    ensure:
+      do:
+      - task: state-file
+        tags: []
+        file: platform-automation-tasks/tasks/make-git-commit.yml
+        params:
+          GIT_AUTHOR_NAME: platform-automation-bot
+          GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+          COMMIT_MESSAGE: '[skip-commit-ruleset] delete-vm update state file for ci-azure'
+          FILE_SOURCE_PATH: state.yml
+          FILE_DESTINATION_PATH: ci-azure/state.yml
+        input_mapping:
+          repository: deployments
+          file-source: generated-state
+        image: platform-automation-image
+      - put: deployments
+        tags: []
+        params:
+          rebase: true
+          repository: repository-commit
+- name: ci-aws-delete-infrastructure
+  serial_groups:
+  - ci-aws
+  plan:
+  - in_parallel:
+    - get: nightly
+      trigger: true
+      tags: []
+    - get: docs-platform-automation
+      tags: []
+    - get: paving
+      tags: []
+    - get: deployments
+      tags: []
+    - get: platform-automation-image
+      resource: rc-image-s3
+      params:
+        unpack: true
+      tags: []
+    - get: platform-automation-tasks
+      resource: rc-tasks-s3
+      params:
+        unpack: true
+      tags: []
+  - task: prepare-tasks-with-secrets
+    tags: []
+    image: platform-automation-image
+    file: platform-automation-tasks/tasks/prepare-tasks-with-secrets.yml
+    input_mapping:
+      config: paving
+      tasks: platform-automation-tasks
+      vars: deployments
+    output_mapping:
+      tasks: platform-automation-tasks
+    params:
+      CONFIG_PATHS: config/ci/configuration/aws/director.yml config/ci/configuration/aws/ops-manager.yml config/ci/configuration/auth.yml
+      VARS_PATHS: vars/ci-aws/terraform-vars.yml
+  - try:
+      task: delete-installation
+      tags: []
+      file: platform-automation-tasks/tasks/delete-installation.yml
+      input_mapping:
+        env: deployments
+      params:
+        ENV_FILE: ci-aws/env.yml
+      image: platform-automation-image
+  - try:
+      task: delete-opsman-vm
+      tags: []
+      file: platform-automation-tasks/tasks/delete-vm.yml
+      image: platform-automation-image
+      input_mapping:
+        image: opsman-image
+        state: deployments
+        config: paving
+        vars: deployments
+      params:
+        STATE_FILE: ci-aws/state.yml
+        OPSMAN_CONFIG_FILE: ci/configuration/aws/ops-manager.yml
+        VARS_FILES: vars/ci-aws/terraform-vars.yml
+      ensure:
+        do:
+        - task: state-file
+          tags: []
+          file: platform-automation-tasks/tasks/make-git-commit.yml
+          image: platform-automation-image
+          params:
+            GIT_AUTHOR_NAME: platform-automation-bot
+            GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+            COMMIT_MESSAGE: '[skip-commit-ruleset] delete-vm update state file for ci-aws'
+            FILE_SOURCE_PATH: state.yml
+            FILE_DESTINATION_PATH: ci-aws/state.yml
+          input_mapping:
+            repository: deployments
+            file-source: generated-state
+        - put: deployments
+          tags: []
+          params:
+            rebase: true
+            repository: repository-commit
+  - try:
+      task: delete-infrastructure
+      tags: []
+      file: docs-platform-automation/ci/tasks/delete-infrastructure/task.yml
+      params:
+        IAAS: aws
+        DEPLOYMENT_NAME: ci-aws
+        PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+      ensure:
+        put: deployments
+        tags: []
+        params:
+          rebase: true
+          repository: deployments
+  - task: leftovers
+    tags: []
+    file: docs-platform-automation/ci/tasks/leftovers.yml
+    params:
+      BBL_IAAS: aws
+      BBL_AWS_ACCESS_KEY_ID: ((platform-automation/main/s3_with_role.access_key_id))
+      BBL_AWS_SECRET_ACCESS_KEY: ((platform-automation/main/s3_with_role.secret_access_key))
+      BBL_AWS_ASSUME_ROLE: ((platform-automation/main/s3_with_role.role_arn))
+      BBL_AWS_REGION: ((platform-automation/main/s3_with_role.region_name))
+      BBL_AZURE_CLIENT_ID: ((platform-automation/main/azure.client_id))
+      BBL_AZURE_CLIENT_SECRET: ((platform-automation/main/azure.client_secret))
+      BBL_AZURE_TENANT_ID: ((platform-automation/main/azure.tenant_id))
+      BBL_AZURE_SUBSCRIPTION_ID: ((platform-automation/main/azure.subscription_id))
+      BBL_GCP_SERVICE_ACCOUNT_KEY: ((platform-automation/main/gcp.service_account))
+      BBL_NSXT_PASSWORD: ((platform-automation/main/nsx.password))
+      BBL_NSXT_USERNAME: ((platform-automation/main/nsx.username))
+      BBL_NSXT_MANAGER_HOST: ((platform-automation/main/nsx.url))
+      FILTER: ci-aws
+      DRY_RUN: false
+      NO_CONFIRM: true
+  - task: remove-state-files
+    tags: []
+    file: docs-platform-automation/ci/tasks/delete-state-file.yml
+    params:
+      DEPLOYMENT: ci-aws
+      PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+    ensure:
+      put: deployments
+      tags: []
+      params:
+        rebase: true
+        repository: deployments
+- name: ci-azure-delete-infrastructure
+  serial_groups:
+  - ci-azure
+  plan:
+  - in_parallel:
+    - get: nightly
+      trigger: true
+      tags: []
+    - get: docs-platform-automation
+      tags: []
+    - get: paving
+      tags: []
+    - get: deployments
+      tags: []
+    - get: platform-automation-image
+      resource: rc-image-s3
+      params:
+        unpack: true
+      tags: []
+    - get: platform-automation-tasks
+      resource: rc-tasks-s3
+      params:
+        unpack: true
+      tags: []
+  - task: prepare-tasks-with-secrets
+    tags: []
+    image: platform-automation-image
+    file: platform-automation-tasks/tasks/prepare-tasks-with-secrets.yml
+    input_mapping:
+      config: paving
+      tasks: platform-automation-tasks
+      vars: deployments
+    output_mapping:
+      tasks: platform-automation-tasks
+    params:
+      CONFIG_PATHS: config/ci/configuration/azure/director.yml config/ci/configuration/azure/ops-manager.yml config/ci/configuration/auth.yml
+      VARS_PATHS: vars/ci-azure/terraform-vars.yml
+  - try:
+      task: delete-installation
+      tags: []
+      file: platform-automation-tasks/tasks/delete-installation.yml
+      input_mapping:
+        env: deployments
+      params:
+        ENV_FILE: ci-azure/env.yml
+      image: platform-automation-image
+  - try:
+      task: delete-opsman-vm
+      tags: []
+      file: platform-automation-tasks/tasks/delete-vm.yml
+      image: platform-automation-image
+      input_mapping:
+        image: opsman-image
+        state: deployments
+        config: paving
+        vars: deployments
+      params:
+        STATE_FILE: ci-azure/state.yml
+        OPSMAN_CONFIG_FILE: ci/configuration/azure/ops-manager.yml
+        VARS_FILES: vars/ci-azure/terraform-vars.yml
+      ensure:
+        do:
+        - task: state-file
+          tags: []
+          file: platform-automation-tasks/tasks/make-git-commit.yml
+          image: platform-automation-image
+          params:
+            GIT_AUTHOR_NAME: platform-automation-bot
+            GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+            COMMIT_MESSAGE: '[skip-commit-ruleset] delete-vm update state file for ci-azure'
+            FILE_SOURCE_PATH: state.yml
+            FILE_DESTINATION_PATH: ci-azure/state.yml
+          input_mapping:
+            repository: deployments
+            file-source: generated-state
+        - put: deployments
+          tags: []
+          params:
+            rebase: true
+            repository: repository-commit
+  - try:
+      task: delete-infrastructure
+      tags: []
+      file: docs-platform-automation/ci/tasks/delete-infrastructure/task.yml
+      params:
+        IAAS: azure
+        DEPLOYMENT_NAME: ci-azure
+        PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+        TF_IN_AUTOMATION: "true"
+        TF_INPUT: "false"
+        TF_VAR_client_secret: ""
+      ensure:
+        put: deployments
+        tags: []
+        params:
+          rebase: true
+          repository: deployments
+  - task: leftovers
+    tags: []
+    file: docs-platform-automation/ci/tasks/leftovers.yml
+    params:
+      BBL_IAAS: azure
+      BBL_AWS_ACCESS_KEY_ID: ((platform-automation/main/s3_with_role.access_key_id))
+      BBL_AWS_SECRET_ACCESS_KEY: ((platform-automation/main/s3_with_role.secret_access_key))
+      BBL_AWS_ASSUME_ROLE: ((platform-automation/main/s3_with_role.role_arn))
+      BBL_AWS_REGION: ((platform-automation/main/s3_with_role.region_name))
+      BBL_AZURE_CLIENT_ID: ((platform-automation/main/azure.client_id))
+      BBL_AZURE_CLIENT_SECRET: ((platform-automation/main/azure.client_secret))
+      BBL_AZURE_TENANT_ID: ((platform-automation/main/azure.tenant_id))
+      BBL_AZURE_SUBSCRIPTION_ID: ((platform-automation/main/azure.subscription_id))
+      BBL_GCP_SERVICE_ACCOUNT_KEY: ((platform-automation/main/gcp.service_account))
+      BBL_NSXT_PASSWORD: ((platform-automation/main/nsx.password))
+      BBL_NSXT_USERNAME: ((platform-automation/main/nsx.username))
+      BBL_NSXT_MANAGER_HOST: ((platform-automation/main/nsx.url))
+      FILTER: ci-azure
+      DRY_RUN: false
+      NO_CONFIRM: true
+  - task: remove-state-files
+    tags: []
+    file: docs-platform-automation/ci/tasks/delete-state-file.yml
+    params:
+      DEPLOYMENT: ci-azure
+      PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+    ensure:
+      put: deployments
+      tags: []
+      params:
+        rebase: true
+        repository: deployments
+- name: reference-gcp-delete-infrastructure
+  serial_groups:
+  - reference-gcp
+  plan:
+  - in_parallel:
+    - get: docs-platform-automation
+      tags: []
+    - get: paving
+      tags: []
+    - get: deployments
+      tags: []
+    - get: platform-automation-image
+      resource: rc-image-s3
+      params:
+        unpack: true
+      tags: []
+    - get: platform-automation-tasks
+      resource: rc-tasks-s3
+      params:
+        unpack: true
+      tags: []
+  - task: prepare-tasks-with-secrets
+    tags: []
+    image: platform-automation-image
+    file: platform-automation-tasks/tasks/prepare-tasks-with-secrets.yml
+    input_mapping:
+      config: paving
+      tasks: platform-automation-tasks
+      vars: deployments
+    output_mapping:
+      tasks: platform-automation-tasks
+    params:
+      CONFIG_PATHS: config/ci/configuration/gcp/director.yml config/ci/configuration/gcp/ops-manager.yml config/ci/configuration/auth.yml
+      VARS_PATHS: vars/reference-gcp/terraform-vars.yml
+  - try:
+      task: delete-installation
+      tags: []
+      file: platform-automation-tasks/tasks/delete-installation.yml
+      input_mapping:
+        env: deployments
+      params:
+        ENV_FILE: reference-gcp/env.yml
+      image: platform-automation-image
+  - try:
+      task: delete-opsman-vm
+      tags: []
+      file: platform-automation-tasks/tasks/delete-vm.yml
+      image: platform-automation-image
+      input_mapping:
+        image: opsman-image
+        state: deployments
+        config: paving
+        vars: deployments
+      params:
+        STATE_FILE: reference-gcp/state.yml
+        OPSMAN_CONFIG_FILE: ci/configuration/gcp/ops-manager.yml
+        VARS_FILES: vars/reference-gcp/terraform-vars.yml
+      ensure:
+        do:
+        - task: state-file
+          tags: []
+          file: platform-automation-tasks/tasks/make-git-commit.yml
+          image: platform-automation-image
+          params:
+            GIT_AUTHOR_NAME: platform-automation-bot
+            GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+            COMMIT_MESSAGE: '[skip-commit-ruleset] delete-vm update state file for reference-gcp'
+            FILE_SOURCE_PATH: state.yml
+            FILE_DESTINATION_PATH: reference-gcp/state.yml
+          input_mapping:
+            repository: deployments
+            file-source: generated-state
+        - put: deployments
+          tags: []
+          params:
+            rebase: true
+            repository: repository-commit
+  - try:
+      task: delete-infrastructure
+      tags: []
+      file: docs-platform-automation/ci/tasks/delete-infrastructure/task.yml
+      params:
+        IAAS: gcp
+        DEPLOYMENT_NAME: reference-gcp
+        PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+      ensure:
+        put: deployments
+        tags: []
+        params:
+          rebase: true
+          repository: deployments
+  - task: leftovers
+    tags: []
+    file: docs-platform-automation/ci/tasks/leftovers.yml
+    params:
+      BBL_IAAS: gcp
+      BBL_AWS_ACCESS_KEY_ID: ((platform-automation/main/s3_with_role.access_key_id))
+      BBL_AWS_SECRET_ACCESS_KEY: ((platform-automation/main/s3_with_role.secret_access_key))
+      BBL_AWS_ASSUME_ROLE: ((platform-automation/main/s3_with_role.role_arn))
+      BBL_AWS_REGION: ((platform-automation/main/s3_with_role.region_name))
+      BBL_AZURE_CLIENT_ID: ((platform-automation/main/azure.client_id))
+      BBL_AZURE_CLIENT_SECRET: ((platform-automation/main/azure.client_secret))
+      BBL_AZURE_TENANT_ID: ((platform-automation/main/azure.tenant_id))
+      BBL_AZURE_SUBSCRIPTION_ID: ((platform-automation/main/azure.subscription_id))
+      BBL_GCP_SERVICE_ACCOUNT_KEY: ((platform-automation/main/gcp.service_account))
+      BBL_NSXT_PASSWORD: ((platform-automation/main/nsx.password))
+      BBL_NSXT_USERNAME: ((platform-automation/main/nsx.username))
+      BBL_NSXT_MANAGER_HOST: ((platform-automation/main/nsx.url))
+      FILTER: reference-gcp
+      DRY_RUN: false
+      NO_CONFIRM: true
+  - task: remove-state-files
+    tags: []
+    file: docs-platform-automation/ci/tasks/delete-state-file.yml
+    params:
+      DEPLOYMENT: reference-gcp
+      PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+    ensure:
+      put: deployments
+      tags: []
+      params:
+        rebase: true
+        repository: deployments
+- name: ci-upgrade-delete-infrastructure
+  serial_groups:
+  - ci-upgrade
+  plan:
+  - in_parallel:
+    - get: nightly
+      trigger: true
+      tags:
+      - platform-automation
+    - get: docs-platform-automation
+      tags:
+      - platform-automation
+    - get: paving
+      tags:
+      - platform-automation
+    - get: deployments
+      tags:
+      - platform-automation
+    - get: platform-automation-image
+      resource: rc-image-s3
+      params:
+        unpack: true
+      tags:
+      - platform-automation
+    - get: platform-automation-tasks
+      resource: rc-tasks-s3
+      params:
+        unpack: true
+      tags:
+      - platform-automation
+  - task: prepare-tasks-with-secrets
+    tags:
+    - platform-automation
+    image: platform-automation-image
+    file: platform-automation-tasks/tasks/prepare-tasks-with-secrets.yml
+    input_mapping:
+      config: deployments
+      tasks: platform-automation-tasks
+    output_mapping:
+      tasks: platform-automation-tasks
+    params:
+      CONFIG_PATHS: config/ci-upgrade-epc/director.yml config/ci-upgrade-epc/ops-manager.yml config/ci-upgrade-epc/auth.yml
+  - try:
+      task: delete-installation
+      tags:
+      - platform-automation
+      file: platform-automation-tasks/tasks/delete-installation.yml
+      input_mapping:
+        env: deployments
+      params:
+        ENV_FILE: ci-upgrade-epc/env.yml
+      image: platform-automation-image
+  - try:
+      task: delete-opsman-vm
+      tags:
+      - platform-automation
+      file: platform-automation-tasks/tasks/delete-vm.yml
+      image: platform-automation-image
+      input_mapping:
+        image: opsman-image
+        state: deployments
+        config: deployments
+        vars: deployments
+      params:
+        STATE_FILE: ci-upgrade-epc/state.yml
+        OPSMAN_CONFIG_FILE: ci-upgrade-epc/ops-manager.yml
+      ensure:
+        do:
+        - task: state-file
+          tags:
+          - platform-automation
+          file: platform-automation-tasks/tasks/make-git-commit.yml
+          image: platform-automation-image
+          params:
+            GIT_AUTHOR_NAME: platform-automation-bot
+            GIT_AUTHOR_EMAIL: ((platform-automation/main.platform-automation-email))
+            COMMIT_MESSAGE: '[skip-commit-ruleset] delete-vm update state file for ci-upgrade-epc'
+            FILE_SOURCE_PATH: state.yml
+            FILE_DESTINATION_PATH: ci-upgrade-epc/state.yml
+          input_mapping:
+            repository: deployments
+            file-source: generated-state
+        - put: deployments
+          tags:
+          - platform-automation
+          params:
+            rebase: true
+            repository: repository-commit
+  - task: remove-state-files
+    tags:
+    - platform-automation
+    file: docs-platform-automation/ci/tasks/delete-state-file.yml
+    params:
+      DEPLOYMENT: ci-upgrade-epc
+      PLATFORM_AUTOMATION_EMAIL: ((platform-automation/main.platform-automation-email))
+    ensure:
+      put: deployments
+      tags:
+      - platform-automation
+      params:
+        rebase: true
+        repository: deployments
+- name: check-for-secrets-in-tasks
+  plan:
+  - in_parallel:
+    - get: daily
+      trigger: true
+    - get: deployments
+    - get: docs-platform-automation
+  - task: check-for-secrets
+    file: docs-platform-automation/ci/tasks/secrets-verifier/task.yml
+    params:
+      FLY_USERNAME: ((platform-automation/main/fly.username))
+      FLY_PASSWORD: ((platform-automation/main/fly.password))
+      FLY_TARGET: ((platform-automation/main/fly.target))
+      SECRET_ALLOWLIST: ((platform-automation/main/ci.secret-allowlist))
+- name: additional-task-testing
+  serial: true
+  plan:
+  - in_parallel:
+    - get: docs-platform-automation
+      tags:
+      - platform-automation
+    - get: os-conf-release
+      tags:
+      - platform-automation
+    - get: docs-platform-automation-reference-pipeline-config
+      tags:
+      - platform-automation
+    - get: rc-image-s3-vsphere
+      tags:
+      - platform-automation
+    - get: platform-automation-image
+      tags:
+      - platform-automation
+      resource: rc-image-s3
+      params:
+        unpack: true
+      trigger: true
+    - get: platform-automation-tasks
+      tags:
+      - platform-automation
+      resource: rc-tasks-s3
+      params:
+        unpack: true
+      trigger: true
+    - get: binaries-table
+      tags:
+      - platform-automation
+      passed:
+      - build-binaries-image-combined
+    - get: pas-windows
+      tags:
+      - platform-automation
+      params:
+        globs:
+        - '*.pivotal'
+  - in_parallel:
+    - do:
+      - task: ensure-clis-versions-run
+        image: platform-automation-image
+        config:
+          platform: linux
+          run:
+            path: bash
+            args:
+            - -c
+            - |
+              set -eux
+
+              #! IAASes
+              openstack --version
+              govc version
+              az --version
+              gcloud --version
+              aws --version
+
+              #! vmware owned
+              bosh --version
+              credhub --version
+              winfs-injector --help
+              om --version
+        tags:
+        - platform-automation
+    - do:
+      - task: replicate-product
+        image: platform-automation-image
+        file: platform-automation-tasks/tasks/replicate-product.yml
+        input_mapping:
+          product: pas-windows
+        params:
+          REPLICATED_NAME: awesome
+        tags:
+        - platform-automation
+      - task: check-replicated-tile
+        image: platform-automation-image
+        config:
+          platform: linux
+          inputs:
+          - name: replicated-product
+          run:
+            path: bash
+            args:
+            - -c
+            - |
+              set -eux
+
+              test -e replicated-product/awesome.pivotal
+              unzip -t replicated-product/awesome.pivotal
+        tags:
+        - platform-automation
+    - do:
+      - task: get-ca-cert
+        image: platform-automation-image
+        config:
+          platform: linux
+          outputs:
+          - name: config
+          run:
+            path: bash
+            args:
+            - -c
+            - |
+              set -eux
+
+              echo quit | openssl s_client -showcerts \
+                -servername self-signed.badssl.com \
+                -connect self-signed.badssl.com:443 > config/cacert.pem
+        tags:
+        - platform-automation
+      - task: prepare-image
+        image: platform-automation-image
+        file: platform-automation-tasks/tasks/prepare-image.yml
+        params:
+          CA_CERT_FILES: cacert.pem
+        tags:
+        - platform-automation
+      - task: test-ca-cert-worked
+        image: platform-automation-image
+        config:
+          platform: linux
+          run:
+            path: bash
+            args:
+            - -c
+            - |
+              set -eux
+
+              curl -vvv -L https://self-signed.badssl.com
+        tags:
+        - platform-automation
+    - do:
+      - task: prepare-spnego-config
+        image: platform-automation-image
+        config:
+          platform: linux
+          outputs:
+          - name: spnego-config
+          params:
+            PIVNET_TOKEN: ((platform-automation/main.pivnet_token))
+            PROXY_URL: ((platform-automation/main.spnego_proxy_url))
+            PROXY_USERNAME: ((platform-automation/main.spnego_proxy_username))
+            PROXY_PASSWORD: ((platform-automation/main.spnego_proxy_password))
+            KDC_HOST: ((platform-automation/main.spnego_kdc_host))
+            KRB5_CONF_CONTENT: |
+              [libdefaults]
+                  default_realm = TEST.LOCAL
+                  dns_lookup_realm = false
+                  dns_lookup_kdc = false
+                  forwardable = true
+
+              [realms]
+                  TEST.LOCAL = {
+                      kdc = ((platform-automation/main.spnego_kdc_host))
+                      admin_server = ((platform-automation/main.spnego_kdc_host))
+                  }
+
+              [domain_realm]
+                  .test.local = TEST.LOCAL
+                  test.local = TEST.LOCAL
+          run:
+            path: bash
+            args:
+            - -c
+            - |
+              set -eux
+
+              echo "=== Verifying SPNEGO proxy connectivity ==="
+              if curl -s --proxy "${PROXY_URL}" --max-time 10 -I http://google.com 2>/dev/null | grep -q "HTTP/"; then
+                echo "Proxy is reachable!"
+              else
+                echo "WARNING: Cannot reach proxy at ${PROXY_URL}"
+              fi
+
+              echo "=== Creating SPNEGO config ==="
+              echo "${KRB5_CONF_CONTENT}" > spnego-config/krb5.conf
+
+              cat > spnego-config/download-config.yml << EOF
+              ---
+              pivnet-api-token: ${PIVNET_TOKEN}
+              pivnet-file-glob: "*vsphere*.tgz"
+              pivnet-product-slug: stemcells-ubuntu-jammy
+              product-version-regex: '^1\..*'
+              proxy-url: ${PROXY_URL}
+              proxy-username: ${PROXY_USERNAME}
+              proxy-password: ${PROXY_PASSWORD}
+              proxy-auth-type: spnego
+              proxy-krb5-config: config/krb5.conf
+              EOF
+
+              echo "Config created:"
+              cat spnego-config/download-config.yml
+        tags:
+        - platform-automation
+      - task: test-spnego-download-product
+        image: platform-automation-image
+        file: platform-automation-tasks/tasks/download-product.yml
+        input_mapping:
+          config: spnego-config
+        params:
+          CONFIG_FILE: download-config.yml
+          SOURCE: pivnet
+        tags:
+        - platform-automation
+- name: bump-previous-versions-trigger
+  serial: true
+  plan:
+  - in_parallel:
+    - get: rc-image-s3-vsphere
+    - get: binaries-image
+      resource: rc-image-s3
+      params:
+        unpack: true
+    - get: binaries-table
+- name: update-v5.6
+  serial_groups:
+  - bump
+  plan:
+  - in_parallel:
+    - get: osl
+    - get: odp
+    - get: platform-automation-v5.6
+    - get: docs-platform-automation-v5.6
+    - get: docs-platform-automation-with-docs
+    - get: version
+      resource: version-v5.6
+      params:
+        bump: patch
+    - get: rc-image-s3-vsphere
+      passed:
+      - bump-previous-versions-trigger
+      params:
+        unpack: true
+    - get: binaries-image
+      resource: rc-image-s3
+      passed:
+      - bump-previous-versions-trigger
+      trigger: true
+      params:
+        unpack: true
+    - get: binaries-table
+      passed:
+      - bump-previous-versions-trigger
+  - task: create-release-file
+    file: docs-platform-automation-with-docs/ci/tasks/package-for-release/platform-automation.yml
+    input_mapping:
+      docs-platform-automation: docs-platform-automation-with-docs
+      platform-automation: platform-automation-v5.6
+      platform-automation-image: binaries-image
+      vsphere-platform-automation-image: rc-image-s3-vsphere
+  - in_parallel:
+    - task: test-docker-import
+      privileged: true
+      file: docs-platform-automation-with-docs/ci/tasks/test-docker-import/task.yml
+    - task: test-task
+      file: platform-automation-v5.6/tasks/test.yml
+      image: platform-automation-image
+      input_mapping:
+        platform-automation-tasks: platform-automation-v5.6
+    - task: generate-dpkg-list-for-osl
+      file: docs-platform-automation-with-docs/ci/tasks/generate-dpkg-list-for-OSL.yml
+      image: binaries-image
+  - in_parallel:
+    - put: platform-automation-v5.6
+      params:
+        repository: platform-automation-v5.6
+        tag: version/version
+        tag_prefix: v
+        rebase: true
+    - put: image-receipt-s3
+      params:
+        file: rc-image-receipt-s3/image-receipt-*
+        acl: public-read
+  - put: rc-artifacts-s3-v5.6
+    params:
+      file: packaged-product/artifacts-*.tar.gz
+- name: submit-release-sboms-v5.6
+  plan:
+  - in_parallel:
+    - get: rc-artifacts-s3-v5.6
+      passed:
+      - update-v5.6
+      trigger: true
+    - get: docs-platform-automation-with-docs
+    - get: tvs-cli
+    - get: version
+      resource: version-v5.6
+      params:
+        bump: patch
+  - task: submit-release-sbom
+    file: docs-platform-automation-with-docs/ci/tasks/scan-and-submit-sboms.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5.6
+    params:
+      TAGS: '["GA"]'
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      GITHUB_BRANCH: v5.6
+- name: blackduck-scan-v5.6
+  plan:
+  - in_parallel:
+    - get: rc-artifacts-s3-v5.6
+      passed:
+      - update-v5.6
+      trigger: true
+    - get: docs-platform-automation-with-docs
+    - get: version
+      resource: version-v5.6
+      params:
+        bump: patch
+    - get: released-version
+      resource: released-version-v5.6
+  - task: blackduck-scan
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-scan.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5.6
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+  - load_var: version-number
+    file: version/version
+    reveal: true
+  - load_var: previous-version-number
+    file: released-version/version
+    reveal: true
+  - task: blackduck-carry-forward-justifications
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-carry-forward-justifications.yml
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      BLACKDUCK_VERSION: ((.:version-number))
+      BLACKDUCK_PREVIOUS_VERSION: ((.:previous-version-number))
+- name: generate-osl-v5.6
+  plan:
+  - in_parallel:
+    - get: docs-platform-automation-with-docs
+    - get: rc-artifacts-s3-v5.6
+      passed:
+      - blackduck-scan-v5.6
+      trigger: true
+    - get: version
+      resource: version-v5.6
+      params:
+        bump: patch
+  - load_var: version-number
+    file: version/version
+    reveal: true
+  - task: blackduck-check-compliance
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-check-compliance.yml
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      BLACKDUCK_VERSION: ((.:version-number))
+  - task: generate-osl-report
+    file: docs-platform-automation-with-docs/ci/tasks/generate-osl-report.yml
+    params:
+      JENKINS_URL: ((platform-automation/main/jenkins.url))
+      JENKINS_JOB_PATH: ((platform-automation/main/jenkins.job_path))
+      JENKINS_USER: ((platform-automation/main/jenkins.user))
+      JENKINS_API_TOKEN: ((platform-automation/main/jenkins.api_token))
+      JENKINS_BLACKDUCK_INSTANCE: ((platform-automation/main/jenkins.blackduck_instance))
+      JENKINS_OUTPUT_FILE: ((platform-automation/main/jenkins.output_file))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      VERSION: ((.:version-number))
+  - put: osl-v5.6
+    params:
+      file: generated-osl/open_source_license_Platform_Automation_Toolkit_for_VMware_Tanzu_*_GA.txt
+- name: publish-release-v5.6
+  plan:
+  - in_parallel:
+    - get: rmt-assets
+      resource: gormt
+    - get: docs-platform-automation
+    - get: rc-artifacts-s3-v5.6
+      passed:
+      - submit-release-sboms-v5.6
+      - blackduck-scan-v5.6
+      - generate-osl-v5.6
+      params:
+        unpack: true
+    - get: version
+      resource: version-v5.6
+      params:
+        bump: patch
+    - get: osl-v5.6
+      passed:
+      - generate-osl-v5.6
+  - task: build-and-setup-gormt
+    file: docs-platform-automation/ci/tasks/build-and-setup-gormt.yml
+  - load_var: version-number
+    file: version/version
+    reveal: true
+  - task: generate-rmt-release-manifest
+    file: docs-platform-automation/ci/tasks/generate-rmt-release-manifest.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5.6
+    params:
+      VERSION: ((.:version-number))
+      END_OF_SUPPORT_DATE: ((eos_date))
+      RELEASE_CONTACT: ((platform-automation/main/ci/release.release_contact))
+  - task: create-rmt-release
+    file: docs-platform-automation/ci/tasks/create-rmt-release.yml
+    params:
+      VERSION: ((.:version-number))
+      EXCEPTION: ((exception))
+  - task: upload-files-to-rmt
+    file: docs-platform-automation/ci/tasks/upload-files-to-rmt.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5.6
+      osl: osl-v5.6
+    params:
+      VERSION: ((.:version-number))
+  - task: release-files-update
+    file: docs-platform-automation/ci/tasks/release-files-update.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5.6
+      osl: osl-v5.6
+    params:
+      VERSION: ((.:version-number))
+  - put: released-version-v5.6
+    params:
+      file: version/version
+  - put: released-version-v5.x
+    params:
+      file: version/version
+  - put: version-v5.6
+    params:
+      file: version/version
+- name: submit-release-sboms-v5.x
+  plan:
+  - in_parallel:
+      steps:
+      - get: rc-artifacts-s3-v5
+        passed:
+        - bump-minor
+        trigger: true
+      - get: docs-platform-automation-with-docs
+      - get: tvs-cli
+      - get: version
+        resource: version-v5.x
+        passed:
+        - bump-minor
+  - task: submit-release-sbom
+    file: docs-platform-automation-with-docs/ci/tasks/scan-and-submit-sboms.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5
+    params:
+      TAGS: '["GA"]'
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      GITHUB_BRANCH: develop
+- name: blackduck-scan-v5.x
+  plan:
+  - in_parallel:
+    - get: rc-artifacts-s3-v5
+      passed:
+      - bump-minor
+      trigger: true
+    - get: docs-platform-automation-with-docs
+    - get: version
+      resource: version-v5.x
+      passed:
+      - bump-minor
+    - get: released-version-v5.x
+  - task: blackduck-scan
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-scan.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+  - load_var: version-number
+    file: version/version
+    reveal: true
+  - load_var: previous-version-number
+    file: released-version-v5.x/version
+    reveal: true
+  - task: blackduck-carry-forward-justifications
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-carry-forward-justifications.yml
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      BLACKDUCK_VERSION: ((.:version-number))
+      BLACKDUCK_PREVIOUS_VERSION: ((.:previous-version-number))
+- name: generate-osl-v5.x
+  plan:
+  - in_parallel:
+    - get: docs-platform-automation-with-docs
+    - get: rc-artifacts-s3-v5
+      passed:
+      - blackduck-scan-v5.x
+      trigger: true
+    - get: version
+      resource: version-v5.x
+      passed:
+      - bump-minor
+  - load_var: version-number
+    file: version/version
+    reveal: true
+  - task: blackduck-check-compliance
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-check-compliance.yml
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      BLACKDUCK_VERSION: ((.:version-number))
+  - task: generate-osl-report
+    file: docs-platform-automation-with-docs/ci/tasks/generate-osl-report.yml
+    params:
+      JENKINS_URL: ((platform-automation/main/jenkins.url))
+      JENKINS_JOB_PATH: ((platform-automation/main/jenkins.job_path))
+      JENKINS_USER: ((platform-automation/main/jenkins.user))
+      JENKINS_API_TOKEN: ((platform-automation/main/jenkins.api_token))
+      JENKINS_BLACKDUCK_INSTANCE: ((platform-automation/main/jenkins.blackduck_instance))
+      JENKINS_OUTPUT_FILE: ((platform-automation/main/jenkins.output_file))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      VERSION: ((.:version-number))
+  - put: osl
+    params:
+      file: generated-osl/open_source_license_Platform_Automation_Toolkit_for_VMware_Tanzu_*_GA.txt
+- name: submit-sboms-rc
+  plan:
+  - in_parallel:
+      steps:
+      - get: rc-artifacts-s3
+        trigger: true
+        passed:
+        - build-binaries-image-combined
+      - get: docs-platform-automation-with-docs
+      - get: tvs-cli
+      - get: version
+  - task: submit-sbom-rc
+    file: docs-platform-automation-with-docs/ci/tasks/scan-and-submit-sboms.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3
+    params:
+      TAGS: '["DEV"]'
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      GITHUB_BRANCH: develop
+- name: blackduck-scan-rc
+  plan:
+  - in_parallel:
+      steps:
+      - get: rc-artifacts-s3
+        trigger: true
+        passed:
+        - build-binaries-image-combined
+      - get: docs-platform-automation-with-docs
+      - get: version
+  - task: blackduck-scan
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-scan.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+  - load_var: version-number
+    file: version/version
+  - task: compute-previous-version
+    config:
+      platform: linux
+      image_resource:
+        type: registry-image
+        source:
+          repository: ((concourse-team/dev_image_registry.dev_url))/internalpcfplatformautomation/ci
+          tag: testing
+          username: ((concourse-team/dev_image_registry.username))
+          password: ((concourse-team/dev_image_registry.password))
+      outputs:
+      - name: previous-version
+      params:
+        CURRENT_VERSION: ((.:version-number))
+        FALLBACK_PREVIOUS_VERSION: ((platform-automation/main/blackduck.previous_version))
+      run:
+        path: bash
+        args:
+        - -c
+        - |
+          set -euo pipefail
+          #! Strip any pre-release suffix (e.g. "5.6.0-rc.123" → "5.6.0")
+          base_version=$(echo "$CURRENT_VERSION" | cut -d- -f1)
+          major=$(echo "$base_version" | cut -d. -f1)
+          minor=$(echo "$base_version" | cut -d. -f2)
+          patch=$(echo "$base_version" | cut -d. -f3)
+          if [ "$patch" -gt 1 ]; then
+            prev="${major}.${minor}.$((patch - 1))"
+          else
+            prev="$FALLBACK_PREVIOUS_VERSION"
+          fi
+          echo "Current version : $CURRENT_VERSION (base: $base_version)"
+          echo "Previous version: $prev"
+          echo -n "$prev" > previous-version/version
+  - load_var: previous-version-number
+    file: previous-version/version
+  - task: blackduck-carry-forward-justifications
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-carry-forward-justifications.yml
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      BLACKDUCK_VERSION: ((.:version-number))
+      BLACKDUCK_PREVIOUS_VERSION: ((.:previous-version-number))
+  - task: blackduck-check-compliance
+    file: docs-platform-automation-with-docs/ci/tasks/blackduck-check-compliance.yml
+    params:
+      BLACKDUCK_URL: ((platform-automation/main/blackduck.url))
+      BLACKDUCK_API_TOKEN: ((platform-automation/main/blackduck.api_token))
+      BLACKDUCK_PROJECT_NAME: ((platform-automation/main/blackduck.project_name))
+      BLACKDUCK_VERSION: ((.:version-number))
+- name: empty-cve-patch-notes-file
+  plan:
+  - in_parallel:
+    - get: rc-image-s3
+      passed:
+      - update-v5.6
+      trigger: true
+    - get: docs-platform-automation-with-docs
+  - task: empty-cve-patch-notes
+    file: docs-platform-automation-with-docs/ci/tasks/pivnet-release/empty-cve-patch-notes.yml
+    input_mapping:
+      docs-platform-automation: docs-platform-automation-with-docs
+  - put: docs-platform-automation-with-docs
+    params:
+      repository: docs-platform-automation
+      rebase: true
+- name: bump-om-patch
+  plan:
+  - in_parallel:
+    - get: om
+      passed:
+      - download-and-test-om
+    - get: om-version
+      params:
+        bump: patch
+  - put: om
+    params:
+      repository: om
+      only_tag: true
+      tag: om-version/version
+  - task: build
+    file: om/ci/tasks/build/task.yml
+    params:
+      GITHUB_TOKEN: ((platform-automation/main/om.access_token))
+  - put: om-version
+    params:
+      bump: patch
+- name: bump-om-minor
+  plan:
+  - in_parallel:
+    - get: om
+      passed:
+      - download-and-test-om
+    - get: om-version
+      params:
+        bump: minor
+  - put: om
+    params:
+      repository: om
+      only_tag: true
+      tag: om-version/version
+  - task: build
+    file: om/ci/tasks/build/task.yml
+    params:
+      GITHUB_TOKEN: ((platform-automation/main/om.access_token))
+  - put: om-version
+    params:
+      bump: minor
+- name: bump-om-major
+  plan:
+  - in_parallel:
+    - get: om
+      passed:
+      - download-and-test-om
+    - get: om-version
+      params:
+        bump: major
+  - put: om
+    params:
+      repository: om
+      only_tag: true
+      tag: om-version/version
+  - task: build
+    file: om/ci/tasks/build/task.yml
+    params:
+      GITHUB_TOKEN: ((platform-automation/main/om.access_token))
+  - put: om-version
+    params:
+      bump: major
+- name: publish-release-minor
+  serial_groups:
+  - minor-release
+  plan:
+  - in_parallel:
+    - get: rmt-assets
+      resource: gormt
+    - get: docs-platform-automation
+    - get: rc-artifacts-s3-v5
+      passed:
+      - submit-release-sboms-v5.x
+      - blackduck-scan-v5.x
+      - generate-osl-v5.x
+      params:
+        unpack: true
+    - get: version
+      resource: version-v5.x
+    - get: osl
+      passed:
+      - generate-osl-v5.x
+  - task: build-and-setup-gormt
+    file: docs-platform-automation/ci/tasks/build-and-setup-gormt.yml
+  - load_var: version-number
+    file: version/version
+    reveal: true
+  - task: generate-rmt-release-manifest
+    file: docs-platform-automation/ci/tasks/generate-rmt-release-manifest.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5
+    params:
+      VERSION: ((.:version-number))
+      END_OF_SUPPORT_DATE: ((eos_date))
+      RELEASE_CONTACT: ((platform-automation/main/ci/release.release_contact))
+  - task: create-rmt-release
+    file: docs-platform-automation/ci/tasks/create-rmt-release.yml
+    params:
+      VERSION: ((.:version-number))
+      EXCEPTION: ((exception))
+  - task: upload-files-to-rmt
+    file: docs-platform-automation/ci/tasks/upload-files-to-rmt.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5
+    params:
+      VERSION: ((.:version-number))
+  - task: release-files-update
+    file: docs-platform-automation/ci/tasks/release-files-update.yml
+    input_mapping:
+      packaged-product: rc-artifacts-s3-v5
+    params:
+      VERSION: ((.:version-number))
+  - put: released-version-v5.x
+    params:
+      file: version/version
+  - put: version
+    resource: version-v5.x
+    params:
+      bump: minor
+- name: bump-version-ci-patch
+  serial_groups:
+  - version-bump
+  plan:
+  - get: version
+  - put: version
+    resource: version
+    params:
+      bump: patch
+      pre: rc
