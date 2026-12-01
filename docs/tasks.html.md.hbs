@@ -26,11 +26,11 @@ Ensures that the newest certificate authority on Tanzu Operations Manager is act
 
 **Task**
 
-{{> docs/tasks/activate-certificate-authority }}
+{{> docs/partials/tasks/activate-certificate-authority }}
 
 **Implementation**
 
-{{> docs/tasks/activate-certificate-authority-script }}
+{{> docs/partials/tasks/activate-certificate-authority-script }}
 
 **Usage**
 
@@ -52,15 +52,15 @@ To optionally provide an errand file to manually control errands
 for a particular of run of `apply-changes`.
 To see an example of this config file, see [Inputs and outputs](./inputs-outputs.html).
 
-{{> docs/disable-verifiers }}
+{{> docs/partials/disable-verifiers }}
 
 **Task**
 
-{{> docs/tasks/apply-changes }}
+{{> docs/partials/tasks/apply-changes }}
 
 **Implementation**
 
-{{> docs/tasks/apply-changes-script }}
+{{> docs/partials/tasks/apply-changes-script }}
 
 **Usage**
 
@@ -80,15 +80,15 @@ To see an example of this config file, see [Inputs and outputs](./inputs-outputs
 `apply-changes` can also be used to trigger an install for just the BOSH Director
 with the `--skip-deploy-products`/`-sdp` flag.
 
-{{> docs/disable-verifiers }}
+{{> docs/partials/disable-verifiers }}
 
 **Task**
 
-{{> docs/tasks/apply-director-changes }}
+{{> docs/partials/tasks/apply-director-changes }}
 
 **Implementation**
 
-{{> docs/tasks/apply-director-changes-script }}
+{{> docs/partials/tasks/apply-director-changes-script }}
 
 **Usage**
 
@@ -111,11 +111,11 @@ see [Stemcell Handling](./concepts/stemcell-handling.html).
 
 **Task**
 
-{{> docs/tasks/assign-multi-stemcell }}
+{{> docs/partials/tasks/assign-multi-stemcell }}
 
 **Implementation**
 
-{{> docs/tasks/assign-multi-stemcell-script }}
+{{> docs/partials/tasks/assign-multi-stemcell-script }}
 
 **Usage**
 
@@ -135,11 +135,11 @@ This is required for Kubernetes-based products on Ops Manager 3.3+, analogous to
 
 **Task**
 
-{{> docs/tasks/assign-kubernetes-distribution }}
+{{> docs/partials/tasks/assign-kubernetes-distribution }}
 
 **Implementation**
 
-{{> docs/tasks/assign-kubernetes-distribution-script }}
+{{> docs/partials/tasks/assign-kubernetes-distribution-script }}
 
 **Usage**
 
@@ -160,11 +160,11 @@ this workflow, see [Stemcell Handling](./concepts/stemcell-handling.html).
 
 **Task**
 
-{{> docs/tasks/assign-stemcell }}
+{{> docs/partials/tasks/assign-stemcell }}
 
 **Implementation**
 
-{{> docs/tasks/assign-stemcell-script }}
+{{> docs/partials/tasks/assign-stemcell-script }}
 
 **Usage**
 
@@ -182,11 +182,11 @@ Use BBR to backup a BOSH Director deployed with Tanzu Operations Manager.
 
 **Task**
 
-{{> docs/tasks/backup-director }}
+{{> docs/partials/tasks/backup-director }}
 
 **Implementation**
 
-{{> docs/tasks/backup-director-script }}
+{{> docs/partials/tasks/backup-director-script }}
 
 **Usage**
 
@@ -204,11 +204,11 @@ Use BBR to backup a product deployed with Tanzu Operations Manager.
 
 **Task**
 
-{{> docs/tasks/backup-product }}
+{{> docs/partials/tasks/backup-product }}
 
 **Implementation**
 
-{{> docs/tasks/backup-product-script }}
+{{> docs/partials/tasks/backup-product-script }}
 
 **Usage**
 
@@ -257,11 +257,11 @@ For example,
 
 **Task**
 
-{{> docs/tasks/backup-tkgi }}
+{{> docs/partials/tasks/backup-tkgi }}
 
 **Implementation**
 
-{{> docs/tasks/backup-tkgi-script }}
+{{> docs/partials/tasks/backup-tkgi-script }}
 
 **Usage**
 
@@ -285,11 +285,11 @@ This task targets vSphere only. It requires an image with Packer, <code>govc</co
 
 **Task**
 
-{{> docs/tasks/build-windows-stemcell }}
+{{> docs/partials/tasks/build-windows-stemcell }}
 
 **Implementation**
 
-{{> docs/tasks/build-windows-stemcell-script }}
+{{> docs/partials/tasks/build-windows-stemcell-script }}
 
 **Usage (ISO on vSphere datastore)**
 
@@ -372,11 +372,11 @@ when automating the [configure-product](#configure-product)/[apply-changes](#app
 
 **Task**
 
-{{> docs/tasks/check-pending-changes }}
+{{> docs/partials/tasks/check-pending-changes }}
 
 **Implementation**
 
-{{> docs/tasks/check-pending-changes-script }}
+{{> docs/partials/tasks/check-pending-changes-script }}
 
 **Usage**
 
@@ -408,11 +408,11 @@ to send telemetry data to VMware.
 
 **Task**
 
-{{> docs/tasks/collect-telemetry }}
+{{> docs/partials/tasks/collect-telemetry }}
 
 **Implementation**
 
-{{> docs/tasks/collect-telemetry-script }}
+{{> docs/partials/tasks/collect-telemetry-script }}
 
 **Usage**
 
@@ -436,11 +436,11 @@ and [configure-ldap-authentication](#configure-ldap-authentication) to configure
 
 **Task**
 
-{{> docs/tasks/configure-authentication }}
+{{> docs/partials/tasks/configure-authentication }}
 
 **Implementation**
 
-{{> docs/tasks/configure-authentication-script }}
+{{> docs/partials/tasks/configure-authentication-script }}
 
 **Usage**
 
@@ -468,11 +468,11 @@ which can extract a config file.
 
 **Task**
 
-{{> docs/tasks/configure-director }}
+{{> docs/partials/tasks/configure-director }}
 
 **Implementation**
 
-{{> docs/tasks/configure-director-script }}
+{{> docs/partials/tasks/configure-director-script }}
 
 **Usage**
 
@@ -497,11 +497,11 @@ and [configure-saml-authentication](#configure-saml-authentication) to configure
 
 **Task**
 
-{{> docs/tasks/configure-ldap-authentication }}
+{{> docs/partials/tasks/configure-ldap-authentication }}
 
 **Implementation**
 
-{{> docs/tasks/configure-ldap-authentication-script }}
+{{> docs/partials/tasks/configure-ldap-authentication-script }}
 
 **Usage**
 
@@ -535,11 +535,11 @@ It is recommended to use this task in the initial setup of the Tanzu Operations 
 
 **Task**
 
-{{> docs/tasks/configure-opsman }}
+{{> docs/partials/tasks/configure-opsman }}
 
 **Implementation**
 
-{{> docs/tasks/configure-opsman-script }}
+{{> docs/partials/tasks/configure-opsman-script }}
 
 **Usage**
 
@@ -568,11 +568,11 @@ which can stage a product that's been uploaded.
 
 **Task**
 
-{{> docs/tasks/configure-product }}
+{{> docs/partials/tasks/configure-product }}
 
 **Implementation**
 
-{{> docs/tasks/configure-product-script }}
+{{> docs/partials/tasks/configure-product-script }}
 
 **Usage**
 
@@ -600,12 +600,12 @@ private key in PEM format via the <code>certs/</code> input.</p>
 
 **Task**
 
-{{> docs/tasks/configure-new-certificate-authority }}
+{{> docs/partials/tasks/configure-new-certificate-authority }}
 
 **Implementation**
 
 <!--
-    {{> docs/tasks/configure-new-certificate-authority-script }}
+    {{> docs/partials/tasks/configure-new-certificate-authority-script }}
 -->
 
 ```bash
@@ -642,11 +642,11 @@ and [configure-ldap-authentication](#configure-ldap-authentication) to configure
 
 **Task**
 
-{{> docs/tasks/configure-saml-authentication }}
+{{> docs/partials/tasks/configure-saml-authentication }}
 
 **Implementation**
 
-{{> docs/tasks/configure-saml-authentication-script }}
+{{> docs/partials/tasks/configure-saml-authentication-script }}
 
 **Usage**
 
@@ -685,11 +685,11 @@ Creates an unconfigured Tanzu Operations Manager VM.
 
 **Task**
 
-{{> docs/tasks/create-vm }}
+{{> docs/partials/tasks/create-vm }}
 
 **Implementation**
 
-{{> docs/tasks/create-vm-script }}
+{{> docs/partials/tasks/create-vm-script }}
 
 **Usage**
 
@@ -769,11 +769,11 @@ and provides additional benefits.</p>
 
 **Task**
 
-{{> docs/tasks/credhub-interpolate }}
+{{> docs/partials/tasks/credhub-interpolate }}
 
 **Implementation**
 
-{{> docs/tasks/credhub-interpolate-script }}
+{{> docs/partials/tasks/credhub-interpolate-script }}
 
 **Usage**
 
@@ -803,11 +803,11 @@ Deletes all inactive certificate authorities from the Tanzu Operations Manager.
 
 **Task**
 
-{{> docs/tasks/delete-certificate-authority }}
+{{> docs/partials/tasks/delete-certificate-authority }}
 
 **Implementation**
 
-{{> docs/tasks/delete-certificate-authority-script }}
+{{> docs/partials/tasks/delete-certificate-authority-script }}
 
 **Usage**
 
@@ -827,11 +827,11 @@ Deletes the Tanzu Operations Manager installation.
 
 **Task**
 
-{{> docs/tasks/delete-installation }}
+{{> docs/partials/tasks/delete-installation }}
 
 **Implementation**
 
-{{> docs/tasks/delete-installation-script }}
+{{> docs/partials/tasks/delete-installation-script }}
 
 **Usage**
 
@@ -851,11 +851,11 @@ Deletes the Tanzu Operations Manager VM instantiated by [create-vm](#create-vm).
 
 **Task**
 
-{{> docs/tasks/delete-vm }}
+{{> docs/partials/tasks/delete-vm }}
 
 **Implementation**
 
-{{> docs/tasks/delete-vm-script }}
+{{> docs/partials/tasks/delete-vm-script }}
 
 **Usage**
 
@@ -921,11 +921,11 @@ This currently works only with product source being the Broadcom Support portal.
 
 **Task**
 
-{{> docs/tasks/download-and-upload-product }}
+{{> docs/partials/tasks/download-and-upload-product }}
 
 **Implementation**
 
-{{> docs/tasks/download-and-upload-product-script }}
+{{> docs/partials/tasks/download-and-upload-product-script }}
 
 **Usage**
 
@@ -1029,11 +1029,11 @@ as <code>example-product.pivotal</code>.</p>
 
 **Task**
 
-{{> docs/tasks/download-product }}
+{{> docs/partials/tasks/download-product }}
 
 **Implementation**
 
-{{> docs/tasks/download-product-script }}
+{{> docs/partials/tasks/download-product-script }}
 
 **Broadcom Support Portal Usage** (formerly **Tanzu Network**)
 
@@ -1127,11 +1127,11 @@ This is a purely informational task.
 
 **Task**
 
-{{> docs/tasks/expiring-certificates }}
+{{> docs/partials/tasks/expiring-certificates }}
 
 **Implementation**
 
-{{> docs/tasks/expiring-certificates-script }}
+{{> docs/partials/tasks/expiring-certificates-script }}
 
 **Usage**
 
@@ -1154,11 +1154,11 @@ This is a purely informational task.
 
 **Task**
 
-{{> docs/tasks/expiring-licenses }}
+{{> docs/partials/tasks/expiring-licenses }}
 
 **Implementation**
 
-{{> docs/tasks/expiring-licenses-script }}
+{{> docs/partials/tasks/expiring-licenses-script }}
 
 **Usage**
 
@@ -1198,11 +1198,11 @@ Changing the time or timezone on workers might interfere with ordering.</p>
 
 **Task**
 
-{{> docs/tasks/export-installation }}
+{{> docs/partials/tasks/export-installation }}
 
 **Implementation**
 
-{{> docs/tasks/export-installation-script }}
+{{> docs/partials/tasks/export-installation-script }}
 
 **Usage**
 
@@ -1217,7 +1217,7 @@ Changing the time or timezone on workers might interfere with ordering.</p>
     INSTALLATION_FILE: ((foundation))-installation-$timestamp.zip
 ```
 
-{{> docs/export_installation_note }}
+{{> docs/partials/export_installation_note }}
 
 ### <a id='generate-certificate'></a>generate-certificate
 
@@ -1229,11 +1229,11 @@ This task outputs `certificate`, containing `certificate.pem` and
 
 **Task**
 
-{{> docs/tasks/generate-certificate }}
+{{> docs/partials/tasks/generate-certificate }}
 
 **Implementation**
 
-{{> docs/tasks/generate-certificate-script }}
+{{> docs/partials/tasks/generate-certificate-script }}
 
 <!-- **Usage**
     ---excerpt--- "reference/generate-certificate-usage" -->
@@ -1248,11 +1248,11 @@ has been deployed, but before the new Tanzu Operations Manager is configured.
 
 **Task**
 
-{{> docs/tasks/import-installation }}
+{{> docs/partials/tasks/import-installation }}
 
 **Implementation**
 
-{{> docs/tasks/import-installation-script }}
+{{> docs/partials/tasks/import-installation-script }}
 
 **Usage**
 
@@ -1292,11 +1292,11 @@ You must <code>put</code> the output of this task to a git resource to persist i
 
 **Task**
 
-{{> docs/tasks/make-git-commit }}
+{{> docs/partials/tasks/make-git-commit }}
 
 **Implementation**
 
-{{> docs/tasks/make-git-commit-script }}
+{{> docs/partials/tasks/make-git-commit-script }}
 
 **Usage**
 
@@ -1343,11 +1343,11 @@ before an `apply-changes` operation can start.
 
 **Task**
 
-{{> docs/tasks/pre-deploy-check }}
+{{> docs/partials/tasks/pre-deploy-check }}
 
 **Implementation**
 
-{{> docs/tasks/pre-deploy-check-script }}
+{{> docs/partials/tasks/pre-deploy-check-script }}
 
 **Usage**
 
@@ -1377,11 +1377,11 @@ This feature is only available in Concourse v5+.
 
 **Task**
 
-{{> docs/tasks/prepare-image }}
+{{> docs/partials/tasks/prepare-image }}
 
 **Implementation**
 
-{{> docs/tasks/prepare-image-script }}
+{{> docs/partials/tasks/prepare-image-script }}
 
 **Usage**
 
@@ -1408,11 +1408,11 @@ This feature is only available in Concourse v5+.
 
 **Task**
 
-{{> docs/tasks/prepare-tasks-with-secrets }}
+{{> docs/partials/tasks/prepare-tasks-with-secrets }}
 
 **Implementation**
 
-{{> docs/tasks/prepare-tasks-with-secrets-script }}
+{{> docs/partials/tasks/prepare-tasks-with-secrets-script }}
 
 **Usage**
 
@@ -1440,11 +1440,11 @@ the active certificate authority.
 
 **Task**
 
-{{> docs/tasks/regenerate-certificates }}
+{{> docs/partials/tasks/regenerate-certificates }}
 
 **Implementation**
 
-{{> docs/tasks/regenerate-certificates-script }}
+{{> docs/partials/tasks/regenerate-certificates-script }}
 
 **Usage**
 
@@ -1472,11 +1472,11 @@ rather than storing it and using it in a different job.</p>
 
 **Task**
 
-{{> docs/tasks/replicate-product }}
+{{> docs/partials/tasks/replicate-product }}
 
 **Implementation**
 
-{{> docs/tasks/replicate-product-script }}
+{{> docs/partials/tasks/replicate-product-script }}
 
 **Usage**
 
@@ -1499,11 +1499,11 @@ The product must already be available in Ops Manager (uploaded); a tile file can
 
 **Task**
 
-{{> docs/tasks/replicate-uploaded-product }}
+{{> docs/partials/tasks/replicate-uploaded-product }}
 
 **Implementation**
 
-{{> docs/tasks/replicate-uploaded-product-script }}
+{{> docs/partials/tasks/replicate-uploaded-product-script }}
 
 **Usage**
 
@@ -1547,11 +1547,11 @@ Use passed constraints to ensure things run in the order you mean them to.
 
 **Task**
 
-{{> docs/tasks/revert-staged-changes }}
+{{> docs/partials/tasks/revert-staged-changes }}
 
 **Implementation**
 
-{{> docs/tasks/revert-staged-changes-script }}
+{{> docs/partials/tasks/revert-staged-changes-script }}
 
 **Usage**
 
@@ -1587,11 +1587,11 @@ Concourse feature to run the task more than once.</p>
 
 **Task**
 
-{{> docs/tasks/run-bosh-errand }}
+{{> docs/partials/tasks/run-bosh-errand }}
 
 **Implementation**
 
-{{> docs/tasks/run-bosh-errand-script }}
+{{> docs/partials/tasks/run-bosh-errand-script }}
 
 **Usage**
 
@@ -1620,11 +1620,11 @@ Contact your VMware representative.</p>
 
 **Task**
 
-{{> docs/tasks/send-telemetry }}
+{{> docs/partials/tasks/send-telemetry }}
 
 **Implementation**
 
-{{> docs/tasks/send-telemetry-script }}
+{{> docs/partials/tasks/send-telemetry-script }}
 
 **Usage**
 
@@ -1644,15 +1644,15 @@ This is an _advanced task_.
 Stage a product to Tanzu Operations Manager, configure that product, and apply changes
 only to that product without applying changes to the rest of the foundation.
 
-{{> docs/disable-verifiers }}
+{{> docs/partials/disable-verifiers }}
 
 **Task**
 
-{{> docs/tasks/stage-configure-apply }}
+{{> docs/partials/tasks/stage-configure-apply }}
 
 **Implementation**
 
-{{> docs/tasks/stage-configure-apply-script }}
+{{> docs/partials/tasks/stage-configure-apply-script }}
 
 **Usage**
 
@@ -1678,11 +1678,11 @@ Staged a product to the Tanzu Operations Manager specified in the config file.
 
 **Task**
 
-{{> docs/tasks/stage-product }}
+{{> docs/partials/tasks/stage-product }}
 
 **Implementation**
 
-{{> docs/tasks/stage-product-script }}
+{{> docs/partials/tasks/stage-product-script }}
 
 **Usage**
 
@@ -1708,11 +1708,11 @@ intended for import as part of backup/restore and upgrade lifecycle processes.
 
 **Task**
 
-{{> docs/tasks/staged-config }}
+{{> docs/partials/tasks/staged-config }}
 
 **Implementation**
 
-{{> docs/tasks/staged-config-script }}
+{{> docs/partials/tasks/staged-config-script }}
 
 **Usage**
 
@@ -1737,11 +1737,11 @@ Downloads configuration for the BOSH director from Tanzu Operations Manager.
 
 **Task**
 
-{{> docs/tasks/staged-director-config }}
+{{> docs/partials/tasks/staged-director-config }}
 
 **Implementation**
 
-{{> docs/tasks/staged-director-config-script }}
+{{> docs/partials/tasks/staged-director-config-script }}
 
 **Usage**
 
@@ -1764,7 +1764,7 @@ and replaced them all with YAML interpolation `(())` placeholders.
 This is to ensure that credentials are never written to disk.
 The credentials need to be provided from an external configuration when invoking [configure-director](#configure-director).
 
-{{> docs/missing_fields_opsman_director }}
+{{> docs/partials/missing_fields_opsman_director }}
 
 ### <a id='test'></a>test
 
@@ -1772,11 +1772,11 @@ An example task to ensure the assets and Docker image are setup correctly in you
 
 **Task**
 
-{{> docs/tasks/test }}
+{{> docs/partials/tasks/test }}
 
 **Implementation**
 
-{{> docs/tasks/test-script }}
+{{> docs/partials/tasks/test-script }}
 
 **Usage**
 
@@ -1793,11 +1793,11 @@ For more instruction on this topic, see the [variables](concepts/variables.html)
 
 **Task**
 
-{{> docs/tasks/test-interpolate }}
+{{> docs/partials/tasks/test-interpolate }}
 
 **Implementation**
 
-{{> docs/tasks/test-interpolate-script }}
+{{> docs/partials/tasks/test-interpolate-script }}
 
 **Usage**
 
@@ -1823,11 +1823,11 @@ This is useful when installing agents on BOSH deployed VMs that don't have a Tan
 
 **Task**
 
-{{> docs/tasks/update-runtime-config }}
+{{> docs/partials/tasks/update-runtime-config }}
 
 **Implementation**
 
-{{> docs/tasks/update-runtime-config-script }}
+{{> docs/partials/tasks/update-runtime-config-script }}
 
 **Usage**
 
@@ -1856,11 +1856,11 @@ Upgrades an existing Tanzu Operations Manager to a new given Tanzu Operations Ma
 
 **Task**
 
-{{> docs/tasks/upgrade-opsman }}
+{{> docs/partials/tasks/upgrade-opsman }}
 
 **Implementation**
 
-{{> docs/tasks/upgrade-opsman-script }}
+{{> docs/partials/tasks/upgrade-opsman-script }}
 
 **Usage**
 
@@ -1890,11 +1890,11 @@ Uploads and stages product to the Tanzu Operations Manager specified in the conf
 
 **Task**
 
-{{> docs/tasks/upload-and-stage-product }}
+{{> docs/partials/tasks/upload-and-stage-product }}
 
 **Implementation**
 
-{{> docs/tasks/upload-and-stage-product-script }}
+{{> docs/partials/tasks/upload-and-stage-product-script }}
 
 **Usage**
 
@@ -1919,11 +1919,11 @@ with that shasum before uploading.
 
 **Task**
 
-{{> docs/tasks/upload-product }}
+{{> docs/partials/tasks/upload-product }}
 
 **Implementation**
 
-{{> docs/tasks/upload-product-script }}
+{{> docs/partials/tasks/upload-product-script }}
 
 **Usage**
 
@@ -1947,11 +1947,11 @@ Tanzu Operations Manager parses this filename to determine the version and OS of
 
 **Task**
 
-{{> docs/tasks/upload-stemcell }}
+{{> docs/partials/tasks/upload-stemcell }}
 
 **Implementation**
 
-{{> docs/tasks/upload-stemcell-script }}
+{{> docs/partials/tasks/upload-stemcell-script }}
 
 **Usage**
 

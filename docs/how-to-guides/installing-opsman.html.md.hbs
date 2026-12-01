@@ -3,7 +3,7 @@
 This how-to-guide shows you how to write a pipeline for installing a new VMware Tanzu Operations Manager.
 If you already have a Tanzu Operations Manager VM, see [Upgrading an existing Tanzu Operations Manager](./upgrade-existing-opsman.html).
 
-{{> docs/how-to-guides/getting-started }}
+{{> docs/partials/getting-started }}
 
 ## Downloading Tanzu Operations Manager
 
@@ -89,7 +89,7 @@ later when you declare the corresponding resource.
 
 1. Create a `download-ops-manager.yml` for the IaaS you are using.
 
-    {{> docs/how-to-guides/opsman-config-tabs }}
+    {{> docs/partials/opsman-config-tabs }}
 
 1. Add and commit the new file:
 
@@ -138,7 +138,7 @@ for creating a deploy key.
         -t value -v your-pivnet-token
     ```
 
-    {{> docs/how-to-guides/paths-and-pipeline-names }}
+    {{> docs/partials/paths-and-pipeline-names }}
 
 1. To perform interpolation in one of your input files,
 use the [`prepare-tasks-with-secrets` task](../tasks.html#prepare-tasks-with-secrets).
@@ -445,23 +445,23 @@ these are the acceptable keys for the `opsman.yml` file for each IaaS.
 
 <h3>AWS</h3>
 
-{{> docs/examples/opsman-config/aws1 }}
+{{> docs/partials/examples/opsman-config-aws }}
 
 <h3>Azure</h3>
 
-{{> docs/examples/opsman-config/azure1 }}
+{{> docs/partials/examples/opsman-config-azure }}
 
 <h3>GCP</h3>
 
-{{> docs/examples/opsman-config/gcp1 }}
+{{> docs/partials/examples/opsman-config-gcp }}
 
 <h3>OpenStack</h3>
 
-{{> docs/examples/opsman-config/openstack1 }}
+{{> docs/partials/examples/opsman-config-openstack }}
 
 <h3>vSphere</h3>
 
-{{> docs/examples/opsman-config/vsphere1 }}
+{{> docs/partials/examples/opsman-config-vsphere }}
 
 ### Using the Tanzu Operations Manager config file
 
