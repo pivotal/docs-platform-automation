@@ -449,7 +449,7 @@ with secret storage services, like CredHub. In this step, put the API token in C
 
 1. First, log in. Again, note the space at the start.
 
-    {{> docs/how-to-guides/logging-into-credhub }}
+    {{> docs/partials/logging-into-credhub }}
 
 2. Next, set the credential name
 to the path [where Concourse will look for it](https://concourse-ci.org/credhub-credential-manager.html#credential-lookup-rules):

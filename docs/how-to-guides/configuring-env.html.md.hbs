@@ -10,7 +10,7 @@ There are two ways to provide auth information.
 If your configuration choices allow you to use `username` and `password` directly,
 you can do so:
 
-{{> docs/examples/env }}
+{{> docs/partials/examples/env }}
 
 ## UAA client
 
@@ -18,7 +18,7 @@ However, if you're using an external identity provider
 via SAML or LDAP integration,
 you'll need to use a UAA client via `client-id` and `client-secret`:
 
-{{> docs/examples/env-uaa }}
+{{> docs/partials/examples/env-uaa }}
 
 While `decryption-passphrase` is nominally optional,
 if you intend to use a single `env.yml` for an entire pipeline,
