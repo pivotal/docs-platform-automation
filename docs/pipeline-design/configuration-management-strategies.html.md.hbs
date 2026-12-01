@@ -97,7 +97,7 @@ with all secrets stored in the CredHub belonging to Concourse.
 
 The design considerations for this strategy, as implemented, are:
 
-- Prioritization of ease of configuration promotion is prioritized
+- Ease of configuration promotion is prioritized
   over minimization of configuration
   file duplication between foundations.
 - Global, non-public variables can be overwritten by
@@ -162,7 +162,7 @@ A simplified view of the [config-repo](https://github.com/pivotal/docs-platform-
     └── update-reference-pipeline.sh
 ```
 
-Starting with with the top-level folders:
+Starting with the top-level folders:
 
 - `download-product-pivnet` contains config files
   for downloading products from the Broadcom Support portal
@@ -231,7 +231,7 @@ and makes it available on S3.
 
     This ensures that the `apply-changes` step doesn't automatically fail
     if there are configuration changes
-    between what what is currently deployed
+    between what is currently deployed
     and the new tile.
 
 3. Log in to the Tanzu Operations Manager UI. If the tile has unconfigured properties:
