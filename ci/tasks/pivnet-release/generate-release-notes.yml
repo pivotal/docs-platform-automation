@@ -33,9 +33,15 @@ run:
   
     git clone git@github.com:pivotal/docs-platform-automation
 
+    # Branches converted to Handlebars use .hbs, the others still use .erb
+    RELEASE_NOTES=docs-platform-automation/docs/release-notes.html.md.hbs
+    if [ ! -f "$RELEASE_NOTES" ]; then
+      RELEASE_NOTES=docs-platform-automation/docs/release-notes.html.md.erb
+    fi
+
     echo "Checking presence of release notes..."
     set +e
-    grep -q "^## v$VERSION$" docs-platform-automation/docs/release-notes.html.md.erb
+    grep -q "^## v$VERSION$" "$RELEASE_NOTES"
     version_exists=$?
     if [ "$version_exists" == "0" ]; then
       echo "Release Notes already exist for $VERSION. Skipping..."
@@ -52,10 +58,16 @@ run:
         --patch-versions "$VERSION"
     popd
 
+    # The branch may have changed during generation, so pick the file again
+    RELEASE_NOTES=docs-platform-automation/docs/release-notes.html.md.hbs
+    if [ ! -f "$RELEASE_NOTES" ]; then
+      RELEASE_NOTES=docs-platform-automation/docs/release-notes.html.md.erb
+    fi
+
     pushd docs-platform-automation/ci
       echo "Inserting version table into release notes..."
       go run ./scripts/insert-cli-versions-into-release-notes/insert-cli-versions-into-release-notes.go \
-         "$workspace"/docs-platform-automation/docs/release-notes.html.md.erb \
+         "$workspace"/"$RELEASE_NOTES" \
          "$workspace"/binaries-table/bump-image-cli-versions* \
          "$VERSION"
     popd

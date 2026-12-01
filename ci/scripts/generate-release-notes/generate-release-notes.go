@@ -227,6 +227,18 @@ func runCommand(dir, cmd string, args ...string) (error, string) {
 	return command.Run(), ourStdout.String()
 }
 
+// releaseNotesFilePath returns the release notes file for a docs directory.
+// Branches converted to Handlebars use release-notes.html.md.hbs; the others
+// still use release-notes.html.md.erb.
+func releaseNotesFilePath(docsRepoDir string) string {
+	hbsPath := filepath.Join(docsRepoDir, "docs", "release-notes.html.md.hbs")
+	if _, err := os.Stat(hbsPath); err == nil {
+		return hbsPath
+	}
+
+	return filepath.Join(docsRepoDir, "docs", "release-notes.html.md.erb")
+}
+
 func getReleaseNotes(docsRepoDir string) ([]byte, error) {
 	docsRepoDir, err := filepath.Abs(docsRepoDir)
 	if err != nil {
@@ -241,7 +253,7 @@ func getReleaseNotes(docsRepoDir string) ([]byte, error) {
 		return []byte{}, fmt.Errorf("the provided '%s' is not a directory", docsRepoDir)
 	}
 
-	releaseNotes, err := ioutil.ReadFile(filepath.Join(docsRepoDir, "docs", "release-notes.html.md.erb"))
+	releaseNotes, err := ioutil.ReadFile(releaseNotesFilePath(docsRepoDir))
 	if err != nil {
 		return []byte{}, err
 	}
@@ -280,12 +292,8 @@ func checkoutBranchForReleaseNotes(docsRepoDir, branchName string) error {
 func generateReleaseNotes(docsRepoDir, minorVersion string, header []byte, sections []section) error {
 	fmt.Printf("creating release notes for %s\n", minorVersion)
 
-	// Get the appropriate file path based on version
-	// The 5.2 branch is using the html.md.erb file type, as requested by the Docs team
-	releaseNotesPath := filepath.Join(docsRepoDir, "docs", "release-notes.html.md.erb")
-	if minorVersion == "5.2" {
-		releaseNotesPath = filepath.Join(docsRepoDir, "docs", "release-notes.html.md.erb")
-	}
+	// Use the release notes file type that this branch already has
+	releaseNotesPath := releaseNotesFilePath(docsRepoDir)
 
 	releaseNotesFile, err := os.Create(releaseNotesPath)
 	if err != nil {
