@@ -14,7 +14,7 @@ opsman-configuration:
 
     # Note that there are several environment-specific details in this path
     # This path can reach out to other resource groups if necessary
-    subnet_id: /subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>/providers/Microsoft.Network/virtualNetworks/<VNET>/subnets/<SUBNET>
+    subnet_id: /subscriptions/&lt;SUBSCRIPTION_ID&gt;/resourceGroups/&lt;RESOURCE_GROUP&gt;/providers/Microsoft.Network/virtualNetworks/&lt;VNET&gt;/subnets/&lt;SUBNET&gt;
 
     # At least one IP address (public or private) needs to be assigned
     # to the VM. It is also permissible to assign both.
