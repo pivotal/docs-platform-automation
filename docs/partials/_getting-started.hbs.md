@@ -309,7 +309,7 @@ can use to validate that it's been installed correctly.
     Now you should be able to see your pipeline
     in the Concourse UI.
     It starts in the paused state, so click the play button to unpause it.
-    Then click in to the gray box for the `test` job,
+    Then click into the gray box for the `test` job,
     and click the plus (**+**) button to schedule a build.
 
     It should return an error immediately, with `unknown artifact source: platform-automation-tasks`.
