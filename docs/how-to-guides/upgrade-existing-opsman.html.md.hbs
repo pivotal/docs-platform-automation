@@ -3,7 +3,7 @@
 This how-to-guide shows you how to create a pipeline for upgrading an existing Vmware Tanzu Operations Manager VM.
 If you don't have a Tanzu Operations Manager VM, see [Installing Tanzu Operations Manager](./installing-opsman.html).
 
-<%= partial "getting-started" %>
+{{> docs/how-to-guides/getting-started }}
 
 ## Exporting the installation
 
@@ -175,7 +175,7 @@ you can add a resource to tell Concourse how to get it as `env`.
       -t value -v your-opsman-decryption-passphrase
     ```
 
-    <%= partial "./paths-and-pipeline-names" %>
+    {{> docs/how-to-guides/paths-and-pipeline-names }}
 
 1. To perform interpolation in one of your input files,
 you need the [`credhub-interpolate` task](../tasks.html#credhub-interpolate)
@@ -406,23 +406,23 @@ depending on your IaaS:
 
     **AWS**
 
-    <%= partial "../examples/state/aws" %>
+    {{> docs/examples/state/aws }}
 
     **Azure**
 
-    <%= partial "../examples/state/azure" %>
+    {{> docs/examples/state/azure }}
 
     **GCP**
 
-    <%= partial "../examples/state/gcp" %>
+    {{> docs/examples/state/gcp }}
 
     **OpenStack**
 
-    <%= partial "../examples/state/openstack" %>
+    {{> docs/examples/state/openstack }}
 
     **vSphere**
 
-    <%= partial "../examples/state/vsphere" %>
+    {{> docs/examples/state/vsphere }}
 
 1. Choose the IaaS you need for your IaaS,
 write it in your repo as `state.yml`,
@@ -517,7 +517,7 @@ to find the necessary values.
 
             # Note that there are several environment-specific details in this path
             # This path can reach out to other resource groups if necessary
-            subnet_id: /subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>/providers/Microsoft.Network/virtualNetworks/<VNET>/subnets/<SUBNET>
+            subnet_id: /subscriptions/&lt;SUBSCRIPTION_ID&gt;/resourceGroups/&lt;RESOURCE_GROUP&gt;/providers/Microsoft.Network/virtualNetworks/&lt;VNET&gt;/subnets/&lt;SUBNET&gt;
 
             # At least one IP address (public or private) needs to be assigned
             # to the VM. It is also permissible to assign both.

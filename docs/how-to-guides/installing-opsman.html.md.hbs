@@ -3,7 +3,7 @@
 This how-to-guide shows you how to write a pipeline for installing a new VMware Tanzu Operations Manager.
 If you already have a Tanzu Operations Manager VM, see [Upgrading an existing Tanzu Operations Manager](./upgrade-existing-opsman.html).
 
-<%= partial "getting-started" %>
+{{> docs/how-to-guides/getting-started }}
 
 ## Downloading Tanzu Operations Manager
 
@@ -89,7 +89,7 @@ later when you declare the corresponding resource.
 
 1. Create a `download-ops-manager.yml` for the IaaS you are using.
 
-    <%= partial "opsman-config-tabs" %>
+    {{> docs/how-to-guides/opsman-config-tabs }}
 
 1. Add and commit the new file:
 
@@ -138,7 +138,7 @@ for creating a deploy key.
         -t value -v your-pivnet-token
     ```
 
-    <%= partial include './paths-and-pipeline-names' %>
+    {{> docs/how-to-guides/paths-and-pipeline-names }}
 
 1. To perform interpolation in one of your input files,
 use the [`prepare-tasks-with-secrets` task](../tasks.html#prepare-tasks-with-secrets).
@@ -324,11 +324,11 @@ When going through the documentation required for your IaaS,
 be sure to stop before deploying the Tanzu Operations Manager image.
 Platform Automation Toolkit will do this for you.
 
-- [AWS](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/<%= vars.opsman_prod_version %>/tanzu-ops-manager/install-aws.html)
-- [Azure](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/<%= vars.opsman_prod_version %>/tanzu-ops-manager/install-azure.html)
-- [GCP](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/<%= vars.opsman_prod_version %>/tanzu-ops-manager/install-gcp.html)
-- [OpenStack](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/<%= vars.opsman_prod_version %>/tanzu-ops-manager/install-openstack.html)
-- [vSphere](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/<%= vars.opsman_prod_version %>/tanzu-ops-manager/install-vsphere.html)
+- [AWS](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/{{vars.opsman_prod_version}}/tanzu-ops-manager/install-aws.html)
+- [Azure](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/{{vars.opsman_prod_version}}/tanzu-ops-manager/install-azure.html)
+- [GCP](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/{{vars.opsman_prod_version}}/tanzu-ops-manager/install-gcp.html)
+- [OpenStack](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/{{vars.opsman_prod_version}}/tanzu-ops-manager/install-openstack.html)
+- [vSphere](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/tanzu-operations-manager/{{vars.opsman_prod_version}}/tanzu-ops-manager/install-vsphere.html)
 
 <p class="note">
 If you need to install an earlier version of Tanzu Operations Manager,
@@ -445,23 +445,23 @@ these are the acceptable keys for the `opsman.yml` file for each IaaS.
 
 <h3>AWS</h3>
 
-<%= partial "../examples/opsman-config/aws1" %>
+{{> docs/examples/opsman-config/aws1 }}
 
 <h3>Azure</h3>
 
-<%= partial "../examples/opsman-config/azure1" %>
+{{> docs/examples/opsman-config/azure1 }}
 
 <h3>GCP</h3>
 
-<%= partial "../examples/opsman-config/gcp1" %>
+{{> docs/examples/opsman-config/gcp1 }}
 
 <h3>OpenStack</h3>
 
-<%= partial "../examples/opsman-config/openstack1" %>
+{{> docs/examples/opsman-config/openstack1 }}
 
 <h3>vSphere</h3>
 
-<%= partial "../examples/opsman-config/vsphere1" %>
+{{> docs/examples/opsman-config/vsphere1 }}
 
 ### Using the Tanzu Operations Manager config file
 
