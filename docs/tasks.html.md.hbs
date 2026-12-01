@@ -949,7 +949,7 @@ Optionally, also downloads the latest stemcell for that product.
 Downloads are cached, so files are not re-downloaded each time.
 When downloading from the Broadcom Support portal,
 the cached file is verified
-using the the Broadcom Support portal checksum
+using the Broadcom Support portal checksum
 to validate the integrity of that file.
 If it does not, the file is re-downloaded.
 When downloading from a supported blobstore
@@ -1001,7 +1001,7 @@ This avoids breaking current pipelines.
 <p class="note caution">
 <b>When using the s3 resource in Concourse:</b>
 If you are using a <code>regexp</code> in your s3 resource definition
-that explicitly requires the the Broadcom Support portal filename
+that explicitly requires the Broadcom Support portal filename
 to be the start of the regex, (that is, the pattern starts with <code>^</code>)
 this won't work when using S3 config.
 The new file format preserves the original filename,
