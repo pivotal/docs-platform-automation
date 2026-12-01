@@ -348,7 +348,7 @@ and saved off in a secrets store (in this example, we use CredHub).
 Be sure to note the space at the beginning of the line.
 This will ensure your valuable secrets are not saved in terminal history.
 
-    {{> docs/how-to-guides/logging-into-credhub }}
+    {{> docs/partials/logging-into-credhub }}
 
     The example list of some sensitive values from our `tas-config.yml` are as follows,
     note that this is intentionally incomplete.
@@ -857,7 +857,7 @@ This section explains how to support multiple foundations using ops files.
 
 Starting with an incomplete [{{vars.ear_prod_name}}](https://support.broadcom.com/group/ecx/productdownloads?subfamily=Tanzu%20Platform%20for%20Cloud%20Foundry) config from **vSphere** as an example:
 
-{{> docs/cf-partial-config }}
+{{> docs/partials/cf-partial-config }}
 
 For a single foundation deployment, leaving values such as
 `".cloud_controller.apps_domain"` as they are works fine. For multiple
