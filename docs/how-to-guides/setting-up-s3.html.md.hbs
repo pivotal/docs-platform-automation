@@ -305,7 +305,7 @@ This information is required
 if using a <code>download-product</code> with a blobstore (that is, AWS, GCS)
 to properly parse product versions.
 <br>
-If placing a product file into an blobstore bucket manually,
+If placing a product file into a blobstore bucket manually,
 ensure that it has the proper file name format;
 opening bracket, the product slug, a single comma, the product's version, and finally, closing bracket.
 There should be no spaces between the two brackets.
@@ -317,7 +317,7 @@ For example, for a product with slug of <code>product-slug</code> and version of
 </p>
 
 The [`download-product`](../tasks.html#download-product)
-task lets you download products from an blobstore bucket if you define the `SOURCE` param.
+task lets you download products from a blobstore bucket if you define the `SOURCE` param.
 The prefixed metadata added by `download-product` with `SOURCE: pivnet` is used to find the appropriate file.
 This task uses the same [download-product config file](../inputs-outputs.html#download-product-config)
 as `download-product` to ensure consistency
