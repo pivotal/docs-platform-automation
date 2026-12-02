@@ -91,6 +91,13 @@ resources:
     product_slug: ops-manager
     product_version: 3\.[0-9]+\.[0-9]+$
     sort_by: semver
+- name: opsman-image-11.0.4
+  type: pivnet
+  check_every: 60m
+  source:
+    api_token: ((platform-automation/main.pivnet_token))
+    product_slug: ops-manager
+    product_version: 11\.0\.4$
 - name: opsman-image-3.1.0
   type: pivnet
   source:
@@ -1143,6 +1150,7 @@ jobs:
 #@ opsman_glob = deployment.opsman_glob
 #@ tags = deployment.tags
 #@ paving_dir = deployment.paving_dir
+#@ opsman_image = deployment.opsman_image
 - name: #@ "run-tasks-in-" + env_name + "-job"
   serial: true
   serial_groups:
@@ -1197,7 +1205,7 @@ jobs:
         unpack: true
       tags: #@ tags
 #@ end
-    - get: opsman-image
+    - get: #@ opsman_image
       trigger: true
       params:
         globs:
@@ -1242,7 +1250,7 @@ jobs:
     file: platform-automation-tasks/tasks/create-vm.yml
     attempts: 3
     input_mapping:
-      image: opsman-image
+      image: #@ opsman_image
       state: deployments
       config: paving
       vars: deployments
