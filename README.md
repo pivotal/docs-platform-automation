@@ -6,9 +6,13 @@ available from Broadcom Support.
 
 ## Contribute to this repo
 
-- Use the `develop` branch for 5.6.
+- Use the `v5.6` branch for 5.6. It holds both the 5.6 docs and the 5.6.x release line code.
 
 - Use the `v5.5` branch for 5.5.
+
+- Use the `v5.4` branch for 5.4.
+
+- Use the `develop` branch for the next release.
 
 ## Published documentation
 
