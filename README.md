@@ -18,4 +18,4 @@ available from Broadcom Support.
 
 [Platform Automation Toolkit for Tanzu on Broadcom TechDocs](https://techdocs.broadcom.com/us/en/vmware-tanzu/platform/platform-automation-toolkit-for-tanzu/5-6/vmware-automation-toolkit/docs-index.html)
 
-Doc questions: tag **Kay ORiordan**.
+For oc questions: tag **Kay ORiordan**.
