@@ -4,7 +4,7 @@ set -euxo pipefail
 VERSION="$(cat version/version)"
 RELEASE_LINE="$(echo $VERSION | rev | cut -d'.' -f2- | rev)"
 GITHUB_COMMIT="$(git -C docs-platform-automation-with-docs rev-parse HEAD)"
-GITHUB_REPO_URL="https://github.com/pivotal/docs-platform-automation"
+GITHUB_REPO_URL="https://github.com/Broadcom/pivotal-docs-platform-automation"
 
 BLACKDUCK_BEARER_TOKEN="$(curl -sf -X POST "${BLACKDUCK_URL}/api/tokens/authenticate" \
   -H "Authorization: token ${BLACKDUCK_API_TOKEN}" \
