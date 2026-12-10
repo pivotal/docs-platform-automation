@@ -15,6 +15,17 @@ TARGET=${1:-platform-automation}
 # See https://github.gwd.broadcom.net/TNZ/gormt?tab=readme-ov-file#--exception-flag
 EXCEPTION=${EXCEPTION:-false}
 
+# Validate before touching any pipeline, so a stale command (e.g. the old
+# EXCEPTION=true) or a typo leaves the stored configuration intact.
+EXCEPTION=$(echo "$EXCEPTION" | tr '[:upper:]' '[:lower:]')
+case "$EXCEPTION" in
+  false|vulnerability|other) ;;
+  *)
+    echo "EXCEPTION must be false, vulnerability or other (got '$EXCEPTION')" >&2
+    exit 1
+    ;;
+esac
+
 which ytt || (
   echo "This requires ytt to be installed"
   exit 1

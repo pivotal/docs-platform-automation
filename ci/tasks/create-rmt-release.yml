@@ -26,12 +26,13 @@ run:
     - |
       cd rmt-artifacts
 
-      # EXCEPTION is false (or blank) for a normal release, otherwise the
-      # exception type, which is passed to gormt as-is. gormt owns the list of
-      # valid types and rejects anything else before creating a release.
+      # EXCEPTION is false (or blank) for a normal release, otherwise it must be
+      # one of the exception types gormt accepts for --exception.
       case "$(echo "${EXCEPTION:-}" | tr '[:upper:]' '[:lower:]')" in
-        ""|false|no|0) set -- ;;
-        *) set -- --exception "${EXCEPTION}" ;;
+        ""|false) set -- ;;
+        vulnerability) set -- --exception vulnerability ;;
+        other) set -- --exception other ;;
+        *) echo "EXCEPTION must be false, vulnerability or other (got '${EXCEPTION}')" >&2; exit 1 ;;
       esac
 
       # No pipe into tee: sh has no pipefail, so a failed release-create would
@@ -44,10 +45,12 @@ run:
         exit "${status}"
       fi
 
-      release_id=$(tail -n 1 rmt.stdout | awk -F"'" '{print $2}')
-      case "${release_id}" in
-        ""|*[!0-9]*)
-          echo "could not determine a numeric release id from rmt release-create output (got '${release_id}')" >&2
-          exit 1 ;;
-      esac
+      # Only trust the exact success line, and only if it appears exactly once.
+      success_lines=$(grep -E "^created release: '[0-9]+'$" rmt.stdout || true)
+      if [ "$(printf '%s' "${success_lines}" | grep -c .)" -ne 1 ]; then
+        echo "expected exactly one \"created release: '<id>'\" line in rmt release-create output" >&2
+        exit 1
+      fi
+      release_id=$(printf '%s' "${success_lines}" | awk -F"'" '{print $2}')
+
       echo "${release_id}" > ../release-created/id
