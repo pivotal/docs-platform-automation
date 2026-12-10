@@ -10,9 +10,8 @@ TARGET=${1:-platform-automation}
 # `EXCEPTION=vulnerability ci/scripts/update-ci.sh` makes publish-release-* pass
 # `--exception vulnerability` to `rmt release-create`. The type is required by
 # gormt: `vulnerability`, or `other` (needs director approval beforehand).
-# Agree it with your TPM first, and
-# re-run this script without EXCEPTION afterwards so the next release goes out
-# on its normal train.
+# Agree it with your TPM first, and re-run this script without EXCEPTION
+# afterwards so the next release goes out on its normal train.
 # See https://github.gwd.broadcom.net/TNZ/gormt?tab=readme-ov-file#--exception-flag
 EXCEPTION=${EXCEPTION:-false}
 

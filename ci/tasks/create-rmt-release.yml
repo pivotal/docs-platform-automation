@@ -26,20 +26,18 @@ run:
     - |
       cd rmt-artifacts
 
-      # gormt requires a type with --exception, so EXCEPTION is either false
-      # (or blank) for a normal release, or the exception type itself.
-      exception_flag=""
+      # EXCEPTION is false (or blank) for a normal release, otherwise the
+      # exception type, which is passed to gormt as-is. gormt owns the list of
+      # valid types and rejects anything else before creating a release.
       case "$(echo "${EXCEPTION:-}" | tr '[:upper:]' '[:lower:]')" in
-        ""|false|no|0) ;;
-        vulnerability) exception_flag="--exception vulnerability" ;;
-        other) exception_flag="--exception other" ;;
-        *) echo "EXCEPTION must be false, vulnerability or other (got '${EXCEPTION}')" >&2; exit 1 ;;
+        ""|false|no|0) set -- ;;
+        *) set -- --exception "${EXCEPTION}" ;;
       esac
 
       # No pipe into tee: sh has no pipefail, so a failed release-create would
       # otherwise be masked and an empty release id passed to later tasks.
       status=0
-      ./rmt release-create --release-file ../rmt-release-config/pa-release-${VERSION}.yml ${exception_flag} > rmt.stdout || status=$?
+      ./rmt release-create --release-file ../rmt-release-config/pa-release-${VERSION}.yml "$@" > rmt.stdout || status=$?
       cat rmt.stdout
       if [ "${status}" -ne 0 ]; then
         echo "rmt release-create failed with exit code ${status}" >&2
@@ -47,8 +45,9 @@ run:
       fi
 
       release_id=$(tail -n 1 rmt.stdout | awk -F"'" '{print $2}')
-      if [ -z "${release_id}" ]; then
-        echo "could not determine the release id from rmt release-create output" >&2
-        exit 1
-      fi
+      case "${release_id}" in
+        ""|*[!0-9]*)
+          echo "could not determine a numeric release id from rmt release-create output (got '${release_id}')" >&2
+          exit 1 ;;
+      esac
       echo "${release_id}" > ../release-created/id
