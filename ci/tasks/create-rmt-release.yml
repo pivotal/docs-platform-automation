@@ -12,10 +12,11 @@ outputs:
   - name: release-created
 params:
   VERSION:
-  # Set to true only for an exception release, i.e. one that has to bypass the
-  # release train. `rmt release-create --exception` registers the release
-  # against the "exception" train instead of the one derived from its GA date.
-  # Agree it with your TPM first.
+  # Set to "vulnerability" or "other" only for an exception release, i.e. one
+  # that has to bypass the release train. `rmt release-create --exception <type>`
+  # registers the release against the "exception" train instead of the one
+  # derived from its GA date. "other" needs director approval beforehand; agree
+  # either with your TPM first. Leave false for a normal release.
   # See https://github.gwd.broadcom.net/TNZ/gormt?tab=readme-ov-file#--exception-flag
   EXCEPTION: false
 run:
@@ -25,16 +26,35 @@ run:
     - |
       cd rmt-artifacts
 
-      # Accept the usual spellings of a boolean rather than gormt's own
-      # "any non-blank value" convention, so that EXCEPTION=false doesn't
-      # silently publish an exception release.
-      exception_flag=""
+      # EXCEPTION is false (or blank) for a normal release, otherwise it must be
+      # one of the exception types gormt accepts for --exception.
       case "$(echo "${EXCEPTION:-}" | tr '[:upper:]' '[:lower:]')" in
-        ""|false|no|0) ;;
-        true|yes|1) exception_flag="--exception" ;;
-        *) echo "EXCEPTION must be true or false (got '${EXCEPTION}')" >&2; exit 1 ;;
+        ""|false) set -- ;;
+        vulnerability) set -- --exception vulnerability ;;
+        other) set -- --exception other ;;
+        *) echo "EXCEPTION must be false, vulnerability or other (got '${EXCEPTION}')" >&2; exit 1 ;;
       esac
 
-      ./rmt release-create --release-file ../rmt-release-config/pa-release-${VERSION}.yml ${exception_flag} | tee rmt.stdout
-      release_id=$(tail -n 1 rmt.stdout | awk -F"'" '{print $2}')
+      # No pipe into tee: sh has no pipefail, so a failed release-create would
+      # otherwise be masked and an empty release id passed to later tasks.
+      #
+      # --cleanup-on-failure sets the RMT release to inactive if a step after
+      # the id was assigned fails, so a retry does not leave an orphaned
+      # Internal release behind.
+      status=0
+      ./rmt release-create --release-file ../rmt-release-config/pa-release-${VERSION}.yml --cleanup-on-failure "$@" > rmt.stdout || status=$?
+      cat rmt.stdout
+      if [ "${status}" -ne 0 ]; then
+        echo "rmt release-create failed with exit code ${status}" >&2
+        exit "${status}"
+      fi
+
+      # Only trust the exact success line, and only if it appears exactly once.
+      success_lines=$(grep -E "^created release: '[0-9]+'$" rmt.stdout || true)
+      if [ "$(printf '%s' "${success_lines}" | grep -c .)" -ne 1 ]; then
+        echo "expected exactly one \"created release: '<id>'\" line in rmt release-create output" >&2
+        exit 1
+      fi
+      release_id=$(printf '%s' "${success_lines}" | awk -F"'" '{print $2}')
+
       echo "${release_id}" > ../release-created/id

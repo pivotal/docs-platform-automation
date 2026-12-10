@@ -7,12 +7,24 @@ WORKING_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 TARGET=${1:-platform-automation}
 
 # Only for an exception release, i.e. one that has to bypass the release train:
-# `EXCEPTION=true ci/scripts/update-ci.sh` makes publish-release-* pass
-# `--exception` to `rmt release-create`. Agree it with your TPM first, and
-# re-run this script without EXCEPTION afterwards so the next release goes out
-# on its normal train.
+# `EXCEPTION=vulnerability ci/scripts/update-ci.sh` makes publish-release-* pass
+# `--exception vulnerability` to `rmt release-create`. The type is required by
+# gormt: `vulnerability`, or `other` (needs director approval beforehand).
+# Agree it with your TPM first, and re-run this script without EXCEPTION
+# afterwards so the next release goes out on its normal train.
 # See https://github.gwd.broadcom.net/TNZ/gormt?tab=readme-ov-file#--exception-flag
 EXCEPTION=${EXCEPTION:-false}
+
+# Validate before touching any pipeline, so a stale command (e.g. the old
+# EXCEPTION=true) or a typo leaves the stored configuration intact.
+EXCEPTION=$(echo "$EXCEPTION" | tr '[:upper:]' '[:lower:]')
+case "$EXCEPTION" in
+  false|vulnerability|other) ;;
+  *)
+    echo "EXCEPTION must be false, vulnerability or other (got '$EXCEPTION')" >&2
+    exit 1
+    ;;
+esac
 
 which ytt || (
   echo "This requires ytt to be installed"
