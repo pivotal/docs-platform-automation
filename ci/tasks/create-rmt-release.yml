@@ -37,8 +37,12 @@ run:
 
       # No pipe into tee: sh has no pipefail, so a failed release-create would
       # otherwise be masked and an empty release id passed to later tasks.
+      #
+      # --cleanup-on-failure sets the RMT release to inactive if a step after
+      # the id was assigned fails, so a retry does not leave an orphaned
+      # Internal release behind.
       status=0
-      ./rmt release-create --release-file ../rmt-release-config/pa-release-${VERSION}.yml "$@" > rmt.stdout || status=$?
+      ./rmt release-create --release-file ../rmt-release-config/pa-release-${VERSION}.yml --cleanup-on-failure "$@" > rmt.stdout || status=$?
       cat rmt.stdout
       if [ "${status}" -ne 0 ]; then
         echo "rmt release-create failed with exit code ${status}" >&2
