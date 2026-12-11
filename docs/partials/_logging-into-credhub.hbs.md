@@ -13,7 +13,7 @@
     that automation should usually be working with.
     Nominally, a username represents a person,
     and a client represents a system;
-    this isn't always exactly how things are in practice.
+    this distinction does not always hold in practice.
     Use whichever type of credential you have in your case.
     Note that if you exclude either set of flags,
     CredHub will interactively prompt for <code>username</code> and <code>password</code>,

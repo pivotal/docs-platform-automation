@@ -62,7 +62,7 @@ are easily restorable and persistent.
 
 1. Set up S3. With your AWS account, navigate to [the S3 console](https://aws.amazon.com/console/)
 and sign up for S3. Follow the on-screen prompts.
-Now you are ready for buckets.
+You can now create buckets.
 
     <p class="note important">
     <b>AWS root user:</b>
@@ -161,8 +161,8 @@ best way to set up your S3 bucket.</p>
 
 By default, an S3 bucket will be unversioned.
 An unversioned bucket will not allow different versions of the same object.
-In order to take advantage of using an S3 bucket with Platform Automation Toolkit,
-we will want to enable versioning. Enabling versioning is not required,
+To use an S3 bucket with Platform Automation Toolkit,
+we recommend enabling versioning. Enabling versioning is not required,
 but versioning does make the process easier,
 and will require less potential manual steps around naming updates to the new file
 whenever they are changed.
@@ -251,7 +251,7 @@ several configuration properties are available
 for retrieving objects. The bucket name is required.
 
 For your Concourse to have access to your S3 bucket,
-ensure that you have the appropriate firewall and networking settings
+ensure you have the appropriate firewall and networking settings
 to allow your Concourse instance to
 make requests to your bucket.
 Concourse uses various "outside" resources
@@ -306,7 +306,7 @@ if using a <code>download-product</code> with a blobstore (that is, AWS, GCS)
 to properly parse product versions.
 <br>
 If placing a product file into a blobstore bucket manually,
-ensure that it has the proper file name format;
+ensure it has the proper file name format;
 opening bracket, the product slug, a single comma, the product's version, and finally, closing bracket.
 There should be no spaces between the two brackets.
 For example, for a product with slug of <code>product-slug</code> and version of <code>1.1.1</code>:
