@@ -151,7 +151,7 @@ Best practice is to type all of the bash examples by hand,
 substituting values, if necessary, as you go.
 Don't forget that you can often hit the tab key
 to auto-complete the names of files that already exist;
-it makes all that typing just a little easier,
+it makes all that typing a little easier,
 and serves as a sort of command-line autocorrect.</p>
 
 Type the following into your terminal to get `fly`.
