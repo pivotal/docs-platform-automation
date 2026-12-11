@@ -87,7 +87,7 @@ opsman-url: https://pcf.foundation.example.com
 ```
 
 <p class="note important">
-This example assumes that that you are using DNS and host names.
+This example assumes that you are using DNS and host names.
 You can use IP addresses for all these resources instead,
 but you still need to provide the information as a URL,
 for example: <code>https://120.121.123.124</code>.</p>
