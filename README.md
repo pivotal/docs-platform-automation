@@ -1,5 +1,5 @@
-# Platform Automation Toolkit — documentation
+# Platform Automation Toolkit
 
-This is the `v5.6` branch. See the [README on `develop`](https://github.com/pivotal/docs-platform-automation/blob/develop/README.md) for which branch to use.
+This is the `v5.6` branch. See the [README on `develop`](https://github.com/Broadcom/pivotal-docs-platform-automation/blob/develop/README.md) for which branch to use.
 
-Doc questions: tag **Kay ORiordan**.
+For doc questions: tag **Kay ORiordan**.
