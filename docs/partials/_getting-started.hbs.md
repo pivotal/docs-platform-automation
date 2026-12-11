@@ -149,10 +149,8 @@ or even if they did, would require you to edit them to replace our example value
 with your actual values.
 Best practice is to type all of the bash examples by hand,
 substituting values, if necessary, as you go.
-Don't forget that you can often hit the tab key
-to auto-complete the names of files that already exist;
-it makes all that typing a little easier,
-and serves as a sort of command-line autocorrect.</p>
+You can often press the Tab key to auto-complete the names of existing files.
+This saves typing and helps you avoid mistakes.</p>
 
 Type the following into your terminal to get `fly`.
 
