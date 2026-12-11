@@ -1,12 +1,14 @@
-# Platform Automation Toolkit — documentation
+# Platform Automation Toolkit
 
-This repository is the documentation source for
+This repository holds the code and documentation for
 [Platform Automation Toolkit](https://support.broadcom.com/group/ecx/productdownloads?subfamily=Platform%20Automation%20Toolkit),
 available from Broadcom Support.
 
 ## Contribute to this repo
 
-- Use the `v5.6` branch for 5.6. It holds both the 5.6 docs and the 5.6.x release line code.
+Each version branch holds the docs and the release line code for that version.
+
+- Use the `v5.6` branch for 5.6.
 
 - Use the `v5.5` branch for 5.5.
 
