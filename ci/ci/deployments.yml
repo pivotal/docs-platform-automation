@@ -4,11 +4,13 @@ deployments:
   - env_name: ci-aws
     paving_dir: aws
     opsman_glob: "*aws*.yml"
+    opsman_image: opsman-image-11.0.4
     tags: [ ]
     enable_timed_trigger: true
   - env_name: ci-azure
     paving_dir: azure
     opsman_glob: "*azure*.yml"
+    opsman_image: opsman-image
     tags: [ ]
     enable_timed_trigger: true
 #!  - env_name: ci-vsphere
@@ -20,6 +22,7 @@ deployments:
   - env_name: reference-gcp
     paving_dir: gcp
     opsman_glob: "*gcp*.yml"
+    opsman_image: opsman-image
     tags: [ ]
     enable_timed_trigger: false
 versions:
