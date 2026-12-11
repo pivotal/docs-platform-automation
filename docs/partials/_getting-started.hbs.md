@@ -25,8 +25,8 @@ You need:
     - `git`installed
     - Docker installed
 
-It will be very helpful to have a basic familiarity with the following. If you don't have basic familiarity with all these things,
-you will fine some basics explained here, along with links to resources to learn more:
+Basic familiarity with the following is helpful. If you are not familiar with them,
+this guide explains some basics and links to resources to learn more:
 
 - the bash terminal
 - [git](https://git-scm.com/)
@@ -99,7 +99,7 @@ Create a file called `pipeline.yml`.
 The examples in this guide use `pipeline.yml`, but
 you might create multiple pipelines over time.
 If there's a more sensible name for the pipeline you're working on,
-feel free to use that instead.
+you can use that name instead.
 
 Start the file as shown here. This is [YAML](https://learnxinyminutes.com/docs/yaml/) for "the start of the document." It's optional, but traditional:
 
@@ -161,7 +161,7 @@ chmod +x !$
 
 This means that you downloaded the `fly` binary,
 and moved it into the bash PATH,
-which is where bash looks for things to execute
+which is where bash looks for executable programs
 when you type a command.
 Then you added permissions that allow it to be executed (`+x`).
 Now, the CLI is installed, you won't have to do it again,
@@ -276,7 +276,7 @@ When this is done, you can safely make changes.
 <code>git</code> commits are the basic unit of code history.
 Making frequent, small, commits with good commit messages
 makes it much easier to figure out why things are the way they are,
-and to return to the way things were in simpler, better times.
+and to return to an earlier state.
 Writing short commit messages that capture the intent of the change
 really does make the pipeline history much more legible,
 both to future-you,
